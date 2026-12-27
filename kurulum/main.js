@@ -1,8 +1,18 @@
-const {app,BrowserWindow,Menu,net}=require('electron'),path=require('path'),fs=require('fs');
+const {app,BrowserWindow,Menu,net,session}=require('electron'),path=require('path'),fs=require('fs');
 app.setAppUserModelId('PortalDiyarlari');
+// VSync ayarı: Electron bunu yalnızca açılışta uygulayabildiği için dosyada saklanır.
+const ayar=path.join(app.getPath('userData'),'vsync.txt');
+let vsync='1';try{if(fs.readFileSync(ayar,'utf8')==='0')vsync='0'}catch(e){}
+if(vsync==='0'){app.commandLine.appendSwitch('disable-gpu-vsync');app.commandLine.appendSwitch('disable-frame-rate-limit')}
 app.whenReady().then(()=>{Menu.setApplicationMenu(null);
 const w=new BrowserWindow({width:1280,height:720,title:'Portal Diyarlar\u0131',icon:path.join(__dirname,'simge.ico'),backgroundColor:'#000000'});
-w.maximize();const dosya=path.join(__dirname,'oyun.html');
+w.maximize();
+w.webContents.on('console-message',(e,seviye,mesaj)=>{const r=/^PD_VSYNC:([01])$/.exec(e.message??mesaj);
+if(!r||!w.webContents.getURL().startsWith('file:'))return;
+try{fs.mkdirSync(path.dirname(ayar),{recursive:true});fs.writeFileSync(ayar,r[1])}catch(x){return}
+session.defaultSession.flushStorageData();app.relaunch();app.quit()});
+w.webContents.on('will-prevent-unload',e=>e.preventDefault());
+const dosya=path.join(__dirname,'oyun.html');
 acilis(w,dosya);
 w.webContents.on('before-input-event',(e,i)=>{if(i.type==='keyDown'&&i.key==='F11')w.setFullScreen(!w.isFullScreen());});});
 app.on('window-all-closed',()=>app.quit());
@@ -15,7 +25,7 @@ let sonuc;
 try{await w.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(sayfa));sonuc=await guncelle(dosya);
 await w.webContents.executeJavaScript('document.getElementById("d").textContent='+JSON.stringify(sonuc));
 await bekle(sonuc.startsWith('Güncellenemedi')?6000:1500);}catch(e){}
-if(!w.isDestroyed())w.loadFile(dosya);}
+if(!w.isDestroyed())w.loadFile(dosya,{query:{vsync}});}
 async function guncelle(dosya){try{
 let dal='main';try{const q=await net.fetch('https://api.github.com/repos/xdarklord541x/portal-diyarlari/commits?path=oyun.html&per_page=1',{cache:'no-store',signal:AbortSignal.timeout(8000)});if(q.ok)dal=(await q.json())[0].sha}catch(e){}
 const r=await net.fetch('https://raw.githubusercontent.com/xdarklord541x/portal-diyarlari/'+dal+'/oyun.html?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(60000)});

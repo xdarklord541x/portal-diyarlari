@@ -867,7 +867,7 @@ dongu();
 <button id="kur" hidden>HESAP OLUŞTUR</button><div id="hesapMesaj" role="status"></div>
 <select id="kita"><option>Avrupa</option><option>Asya</option><option>Amerika</option><option>Afrika</option><option>Okyanusya</option></select>
 <button id="oyna">OYNA</button><button id="ayar">AYARLAR</button>
-<div id="ayarlar" hidden><button id="golge">Gölgeler: Açık</button> <button id="kalite">Kalite: Yüksek</button> <button id="fpsAc">FPS / MS: Kapalı</button></div><button id="cikis" style="margin-top:auto">ÇIKIŞ</button></div>
+<div id="ayarlar" hidden><button id="golge">Gölgeler: Açık</button> <button id="kalite">Kalite: Yüksek</button> <button id="fpsAc">FPS / MS: Kapalı</button> <button id="vsyncAc">VSync: Açık</button></div><button id="cikis" style="margin-top:auto">ÇIKIŞ</button></div>
 <style>#yukleme{justify-content:flex-end!important;padding:0 0 6vh!important}
 #yukleme>h2{position:relative;z-index:2;margin:0!important;padding:10px 48px!important;border-radius:0!important;font:bold clamp(20px,4vw,34px) 'Pixelify Sans',Georgia,serif;color:#3a2410!important;background:linear-gradient(#f1dca0,#c9a860)!important;border-top:3px solid #7a5a22;border-bottom:3px solid #7a5a22;box-shadow:0 6px 14px #0008;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 50%,100% 100%,0 100%,18px 50%);text-shadow:0 1px #fff6}
 #yukleme>h2::before{content:'◆ ';color:#2b3f7a}#yukleme>h2::after{content:' ◆';color:#2b3f7a}</style>
@@ -1394,5 +1394,10 @@ ekCiz=dt=>{once(dt);
  n++;const s=performance.now();fk.style.display=acik&&oyunda?'block':'none';
  if(s-t0>=500){fk.textContent='FPS '+Math.round(n*1000/(s-t0))+(ms==null?'  MS '+((s-t0)/n).toFixed(1):'  PING '+ms+' MS');n=0;t0=s;if(acik)olc()}};
 })()</script>
+<script>(()=>{const d=document.getElementById('vsyncAc'),v=new URLSearchParams(location.search).get('vsync');
+if(v===null){d.textContent='VSync: yeni kurulum gerekli';d.disabled=true;return}
+d.textContent='VSync: '+(v==='1'?'Açık':'Kapalı');let onay=false,z;
+d.onclick=()=>{if(!onay){onay=true;d.textContent='Yeniden açılacak, tekrar bas';z=setTimeout(()=>{onay=false;d.textContent='VSync: '+(v==='1'?'Açık':'Kapalı')},4000);return}
+clearTimeout(z);d.disabled=true;d.textContent='Yeniden açılıyor…';console.log('PD_VSYNC:'+(v==='1'?'0':'1'))};})()</script>
 </body>
 </html>

@@ -406,7 +406,8 @@ addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.repeat)ilerle()}
 const $=i=>document.getElementById(i);
 let can=100,seviye=1,xp=0,vurus=0,sonMesaj='',mesajSure=0;
 const azami=()=>85+seviye*15,hasar=()=>10+seviye*2+ekAD+silah.ad,hizi=()=>Math.max(.5,1+ekHiz*.2+silah.hiz);let altin=150,silah={isim:'Çırak Kılıcı',ad:0,hiz:0};
-let puan=0,ekAD=0,ekHiz=0;let ekZirh=0,ekBD=0,hizGoster=10;const BD=5,savunma=()=>5+ekZirh;
+let puan=0,ekAD=0,ekHiz=0;let ekZirh=0,ekBD=0,hizGoster=10;const BD=5,savunma=()=>5+ekZirh+Object.keys(EKIP).reduce((t,k)=>t+(ekip[k]?EKIP[k][2]:0),0);
+const EKIP={bas:['Miğfer','🪖',2],govde:['Göğüslük','🦺',4],bacak:['Pantolon','👖',2],ayak:['Çizme','🥾',1],sol:['Kalkan (sol el)','🛡️',3]};let ekip={};
 const canta={'İksir':2},SIFA={'İksir':60,'Et':30};
 function mesaj(t){sonMesaj=t;mesajSure=2.5}
 const cubuk2=(v,m,renk,yazi)=>`<div class="cubuk"><i style="width:${Math.max(0,100*v/m)}%;background:${renk}"></i><span>${yazi}</span></div>`;
@@ -422,15 +423,22 @@ function hud(){
   $('eller').innerHTML=['Kılıç','İksir','Et'].map((ad,i)=>yuva(ad,i+1)).join('');
   if($('canta').style.display==='block')cantaCiz();
 }
+const onizR=new THREE.WebGLRenderer({antialias:true}),onizK=new THREE.PerspectiveCamera(40,.62,2,60);
+onizR.setSize(150,240);onizR.domElement.style.cssText='border:2px solid #555;touch-action:none';
+function onizle(){if($('canta').style.display!=='block')return;const p=oyuncu.position,y=oyuncu.getWorldDirection(new THREE.Vector3());
+  onizR.outputEncoding=R.outputEncoding;onizR.toneMapping=R.toneMapping;onizK.position.set(p.x-y.x*3.3,p.y+1.3,p.z-y.z*3.3);onizK.lookAt(p.x,p.y+1,p.z);onizR.render(simdi.s,onizK)}
+const ekipYuva=k=>{const[ad,ik,z]=EKIP[k];return `<button class="yuva${ekip[k]?' secili':''}" data-k="${k}" title="${ad} (+${z} zırh)" aria-label="${ad}" aria-pressed="${!!ekip[k]}" style="opacity:${ekip[k]?1:.45}"><span>${ik}</span></button>`};
 function cantaCiz(){const d=['Kılıç',...Object.keys(canta).filter(a=>canta[a]>0)];
-  $('canta').innerHTML='<p style="margin:0 0 8px">Envanter (kapat: I)</p><div id="izgara">'+Array.from({length:36},(_,i)=>d[i]?yuva(d[i]):'<div class="yuva"></div>').join('')+'</div>'}
+  $('canta').innerHTML=`<p style="margin:0 0 8px">Envanter (kapat: I) · Zırh: ${savunma()}</p><div style="display:flex;justify-content:center;gap:8px;margin-bottom:8px"><div style="display:grid;gap:4px;align-content:center">${['bas','govde','bacak','ayak'].map(ekipYuva).join('')}</div><div id="oniz"></div><div style="align-self:center;text-align:center">${ekipYuva('sol')}<div style="font-size:12px">Sol el</div></div></div><div id="izgara">`+Array.from({length:36},(_,i)=>d[i]?yuva(d[i]):'<div class="yuva"></div>').join('')+'</div>';$('oniz').appendChild(onizR.domElement)}
 function kullan(ad){if(ad==='Kılıç')return saldir();if(canta[ad]>0&&SIFA[ad]&&can<azami()){canta[ad]--;can=Math.min(azami(),can+SIFA[ad]);hud()}}
 function harca(t){if(!puan)return;puan--;if(t==='ad')ekAD++;else if(t==='hiz')ekHiz++;else if(t==='bd')ekBD++;else ekZirh++;hud()}
 const birak=()=>{if(document.pointerLockElement)document.exitPointerLock()};
 function cantaAc(){const e=$('canta');const ac=e.style.display!=='block';e.style.display=ac?'block':'none';if(ac){birak();cantaCiz()}}
-$('canta').onclick=$('eller').onclick=e=>{const d=e.target.closest('[data-e]');if(d)kusan(d.dataset.e)};
+$('canta').onclick=$('eller').onclick=e=>{const k=e.target.closest('[data-k]');if(k){const a=k.dataset.k;ekip[a]=!ekip[a];kalkanM.visible=!!ekip.sol;hud();return}const d=e.target.closest('[data-e]');if(d)kusan(d.dataset.e)};
 $('durum').onclick=e=>{if(e.target.closest('[data-p="menu"]'))levelAc()};
 const kilic=new THREE.Group();kilic.rotation.x=-1.3;const sagEl2=kollar[1].userData.el;sagEl2.add(kilic);
+const kalkanM=new THREE.Group();kalkanM.visible=false;kollar[0].userData.el.add(kalkanM);
+for(const[r,c,h,z]of[[.3,0x7a4a22,.05,-.1],[.09,0xc9a24a,.05,-.14]]){const d=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),new THREE.MeshStandardMaterial({color:c,roughness:.6}));d.rotation.x=Math.PI/2;d.position.z=z;kalkanM.add(d)}
 const iksirM=new THREE.Group(),etM=new THREE.Group();sagEl2.add(iksirM,etM);
 yum(iksirM,0xd6284a,0,0,-.12,.11,.11,.11);yum(iksirM,0xddeeff,0,.13,-.12,.04,.07,.04);yum(iksirM,0x8a5a2b,0,.21,-.12,.045,.03,.045);
 yum(etM,0x9a4a2a,0,.05,-.14,.11,.15,.11);yum(etM,0xeee6d2,0,-.11,-.14,.03,.1,.03);
@@ -596,7 +604,7 @@ new THREE.GLTFLoader().parse(Uint8Array.from(atob(SOVALYE),c=>c.charCodeAt(0)).b
   m.traverse(o=>{o.frustumCulled=false;if(o.isMesh){o.castShadow=o.receiveShadow=true;if(o.material.map){o.material.map.encoding=THREE.LinearEncoding;o.material.needsUpdate=true}}});
   giydir(m,kap);const al=a=>m.getObjectByName(a.replace(/^(upperarm|lowerarm)([lr])$/,'$1_$2').replace(/^upperleg([lr])$/,'thigh_$1').replace(/^lowerleg([lr])$/,'calf_$1').replace(/^handslot([lr])$/,'hand_$1').replace(/^chest$/,'spine_03')),dq=o=>o.getWorldQuaternion(new THREE.Quaternion()),yer=o=>o.getWorldPosition(new THREE.Vector3());
   const kemik=(ad,kaynak,duz,ek)=>{const o=al(ad);return{o,kaynak,duz,ek,ilk:o.quaternion.clone(),ata:dq(o.parent)}};
-  const liste=[];let tutacak;
+  const liste=[];let tutacak,solTutacak;
   ['l','r'].forEach((y,i)=>{
     const duz=new THREE.Quaternion().setFromUnitVectors(yer(al('lowerarm'+y)).sub(yer(al('upperarm'+y))).normalize(),new THREE.Vector3(0,-1,0));
     const acik=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),(i?1:-1)*.4);
@@ -604,10 +612,12 @@ new THREE.GLTFLoader().parse(Uint8Array.from(atob(SOVALYE),c=>c.charCodeAt(0)).b
       kemik('upperleg'+y,bacaklar[i]),kemik('lowerleg'+y,bacaklar[i].userData.alt));
     if(i){const el=al('handslot'+y);tutacak=new THREE.Group();el.add(tutacak);
       tutacak.quaternion.copy(dq(el).invert().multiply(duz.clone().invert()));tutacak.scale.setScalar(.9/olcek/BUYUK)}
+    else{const el=al('handslot'+y);solTutacak=new THREE.Group();el.add(solTutacak);
+      solTutacak.quaternion.copy(dq(el).invert().multiply(duz.clone().invert()));solTutacak.scale.setScalar(.9/olcek/BUYUK)}
   });
   try{
     sirt3.scale.set(.85,.8,1.14);sirt3.position.set(0,-.3,-.13);kap.add(sirt3);kap.updateMatrixWorld(true);al('chest').attach(sirt3);sirt3.visible=false;
-    tutacak.add(kilic,iksirM,etM);oyuncu.add(kap);kemikler=liste;sovalyeKap=kap;sovalyeOynat();
+    tutacak.add(kilic,iksirM,etM);solTutacak.add(kalkanM);oyuncu.add(kap);kemikler=liste;sovalyeKap=kap;sovalyeOynat();
     oyuncu.children.forEach(c=>c.visible=c===kap); // eski gövde yalnızca her şey başarılıysa gizlenir
   }catch(h){
     kemikler=null;oyuncu.remove(kap);sagEl2.add(kilic,iksirM,etM);
@@ -737,7 +747,7 @@ function dongu(){
   if(!dur)savas(dt);
   ekCiz(dt);
   kilicFizik(dt); // her haritada çalışır
-  menuCiz()||R.render(simdi.s,kam);
+  menuCiz()||(R.render(simdi.s,kam),onizle());
 }
 dongu();
 </script>
@@ -1121,11 +1131,11 @@ const mod=yeni=>{acik=yeni;form.hidden=yeni===null;$('sifre2').hidden=$('kur').h
 mod(null);$('mKur').onclick=()=>mod(acik===true?null:true);$('mGiris').onclick=()=>mod(acik===false?null:false);
 // ilerleme kaydı
 let aktif=null;
-const durumAl=()=>({seviye,xp,altin,puan,ekAD,ekHiz,ekZirh,ekBD,gorev,can,canta:{...canta},silah:silah.isim,sahip:KILICLAR.filter(w=>w.sahip).map(w=>w.n)});
+const durumAl=()=>({seviye,xp,altin,puan,ekAD,ekHiz,ekZirh,ekBD,gorev,can,ekip:{...ekip},canta:{...canta},silah:silah.isim,sahip:KILICLAR.filter(w=>w.sahip).map(w=>w.n)});
 const ilk=JSON.parse(JSON.stringify(durumAl()));
 const kaydet=()=>{if(aktif)try{localStorage.setItem('portalKayit:'+aktif,JSON.stringify(durumAl()))}catch(e){}};
 const yukle=k=>{let d=ilk;try{d=JSON.parse(localStorage.getItem('portalKayit:'+k))||ilk}catch(e){}
-  ({seviye,xp,altin,puan,ekAD,ekHiz,ekZirh,can}=d);ekBD=d.ekBD||0;gorev=d.gorev||0;soz=-1;for(const a in canta)delete canta[a];Object.assign(canta,d.canta);
+  ({seviye,xp,altin,puan,ekAD,ekHiz,ekZirh,can}=d);ekBD=d.ekBD||0;ekip={...d.ekip};kalkanM.visible=!!ekip.sol;gorev=d.gorev||0;soz=-1;for(const a in canta)delete canta[a];Object.assign(canta,d.canta);
   for(const w of KILICLAR)w.sahip=d.sahip.includes(w.n);
   const w=KILICLAR.find(w=>w.n===d.silah)||KILICLAR[0];silah={isim:w.n,ad:w.ad,hiz:w.hiz};kilic.scale.set(1,w.boy,1);const m=kilic.children[0];m.scale.x=w.en;m.material.color.set(w.r);if(w.ikon)SIMGE['Kılıç']=w.ikon;secili='Kılıç';aktif=k;hud()};
 setInterval(kaydet,1000);addEventListener('pagehide',kaydet);

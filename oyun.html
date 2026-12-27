@@ -262,8 +262,8 @@ portal(bas,120,-178,0xff9a1f,col,'Çöl');
 for(const h of[karanlik,col])portal(h,0,288,0x35c8ff,bas,'Başlangıç');
 portal(orman,0,282,0x35c8ff,bas,'Başlangıç');
 // Başlangıcın arkasında sağ ve sol: adsız, düz, orman büyüklüğünde alanlar
-for(const x of[-185,185]){const d=harita('',{ufuk:0xcfe3ee,tepe:0x5b8fd0,yansi:0x4a5a30,ortam:.6,gunes:0xfff0d0,guc:1,disk:0xfff2c0,sis:950,zemin:desen('#5f8a35',['#739c3e','#4c742b','#8aab4c','#6d7f36'])});
-  d.gd=bas.gd;d.gl=bas.gl;portal(d,0,288,0x35c8ff,bas,'Başlangıç');portal(bas,x,110,0xffffff,d,'')}
+for(const x of[-115,115]){const d=harita('',{ufuk:0xcfe3ee,tepe:0x5b8fd0,yansi:0x4a5a30,ortam:.6,gunes:0xfff0d0,guc:1,disk:0xfff2c0,sis:950,zemin:desen('#5f8a35',['#739c3e','#4c742b','#8aab4c','#6d7f36'])});
+  d.gd=bas.gd;d.gl=bas.gl;portal(d,0,288,0x35c8ff,bas,'Başlangıç');portal(bas,x,100,0xffffff,d,'')}
 // Ormandaki çıkış dağı
 const dagMat=new THREE.MeshStandardMaterial({color:0x66705a,flatShading:true,roughness:1});
 ekle(orman.s,dagGeo(48,62,'orman'),kayaMat(),0,30,333);
@@ -1168,7 +1168,18 @@ const kilitle=k=>{if(!window.Peer)return;kilitP?.destroy();kilitP=new Peer('port
     u.style.cssText='position:fixed;inset:0;z-index:9999;background:#000e;color:#fff;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;font:20px sans-serif;text-align:center';
     u.innerHTML='<div>Bu adla şu an başka bir yerde oynanıyor.</div><button style="font:inherit;padding:8px 24px">Tamam</button>';u.lastChild.onclick=()=>location.reload();document.body.appendChild(u)})};
 addEventListener('pagehide',()=>kilitP?.destroy());
-setInterval(kaydet,1000);addEventListener('pagehide',kaydet);
+setInterval(kaydet,1000);
+// GitHub'a yeni sürüm yüklenince oyuncuyu kaydedip oyundan çıkarır
+let surumSha=null,atildi=false;
+async function surumBak(){if(atildi)return;try{
+  const r=await fetch('https://api.github.com/repos/xdarklord541x/portal-diyarlari/commits?path=oyun.html&per_page=1',{cache:'no-store'});if(!r.ok)return;
+  const sha=(await r.json())[0]?.sha;if(!sha)return;if(!surumSha){surumSha=sha;return}if(sha===surumSha)return;
+  atildi=true;kaydet();aktif=null;kilitP?.destroy();
+  const uyg=navigator.userAgent.includes('Electron'),u=document.createElement('div');
+  u.style.cssText='position:fixed;inset:0;z-index:9999;background:#000e;color:#fff;display:flex;align-items:center;justify-content:center;font:22px sans-serif;text-align:center';
+  u.textContent='Güncelleme geldi! '+(uyg?'Oyun 10 saniye içinde kapanacak, tekrar aç.':'Sayfa 10 saniye içinde yenilenecek.');document.body.appendChild(u);
+  setTimeout(()=>uyg?window.close():location.reload(),10000)}catch(e){}}
+surumBak();setInterval(surumBak,120000);addEventListener('pagehide',kaydet);
 $('cik').addEventListener('click',()=>{kaydet();aktif=null;kilitP?.destroy();kilitP=null});
 $('kur').onclick=()=>{const b=bilgi();if(!b)return;if($('sifre').value!==$('sifre2').value)return yaz('İki şifre aynı değil.');
   if(hesaplar[b.k])return yaz('Bu adla hesap var. Şifreni yazıp OYNA’ya bas.');

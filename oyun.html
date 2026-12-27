@@ -262,8 +262,9 @@ portal(bas,120,-178,0xff9a1f,col,'Çöl');
 for(const h of[karanlik,col])portal(h,0,288,0x35c8ff,bas,'Başlangıç');
 portal(orman,0,282,0x35c8ff,bas,'Başlangıç');
 // Başlangıcın arkasında sağ ve sol: adsız, düz, orman büyüklüğünde alanlar
+const duzler=[];
 for(const x of[-115,115]){const d=harita('',{ufuk:0xcfe3ee,tepe:0x5b8fd0,yansi:0x4a5a30,ortam:.6,gunes:0xfff0d0,guc:1,disk:0xfff2c0,sis:950,zemin:desen('#5f8a35',['#739c3e','#4c742b','#8aab4c','#6d7f36'])});
-  d.gd=bas.gd;d.gl=bas.gl;portal(d,0,288,0x35c8ff,bas,'Başlangıç');portal(bas,x,100,0xffffff,d,'')}
+  d.kim='duz'+x;duzler.push(d);d.gd=bas.gd;d.gl=bas.gl;portal(d,0,288,0x35c8ff,bas,'Başlangıç');portal(bas,x,100,0xffffff,d,'')}
 // Ormandaki çıkış dağı
 const dagMat=new THREE.MeshStandardMaterial({color:0x66705a,flatShading:true,roughness:1});
 ekle(orman.s,dagGeo(48,62,'orman'),kayaMat(),0,30,333);
@@ -820,8 +821,17 @@ const SURUM='13';
 let nick='',peer,baglar=[];const digerleri={},yaz2=t=>el('ag').textContent=t;
 function al(m){if(!m||typeof m.i!=='string'||!Array.isArray(m.p))return;let o=digerleri[m.i];
   if(!o){if(!sovalyeKap)return;o=digerleri[m.i]={g:new THREE.Group()};const k=THREE.SkeletonUtils.clone(sovalyeKap),eskiP=k.getObjectByName('Knight_Cape');if(eskiP)eskiP.visible=false;o.g.add(k,etiket(String(m.n).slice(0,14)));o.g.scale.setScalar(BUYUK)}
-  o.son=Date.now();const h=[bas,orman,karanlik,col].find(h=>h.ad===m.h);if(!h)return;if(o.g.parent!==h.s)h.s.add(o.g);
-  o.g.position.fromArray(m.p);o.g.rotation.y=+m.r||0;for(const[ad,q]of m.k||[]){const b=o.g.getObjectByName(ad);if(b)b.quaternion.fromArray(q)}}
+  o.son=Date.now();const h=[bas,orman,karanlik,col,...duzler].find(h=>(h.kim||h.ad)===m.h);if(!h)return;const yeni=o.g.parent!==h.s;if(yeni)h.s.add(o.g);
+  // gelen konuma zıplamak yerine paket aralığı boyunca kayarak git
+  const t=performance.now(),p1=new THREE.Vector3().fromArray(m.p),r1=+m.r||0;
+  o.sure=Math.max(70,Math.min(300,t-(o.t0||t-110)));o.t0=t;
+  if(yeni||o.g.position.distanceTo(p1)>15){o.g.position.copy(p1);o.g.rotation.y=r1}
+  o.p0=o.g.position.clone();o.p1=p1;o.r0=o.g.rotation.y;o.dr=Math.atan2(Math.sin(r1-o.r0),Math.cos(r1-o.r0));
+  o.kem=[];for(const[ad,q]of m.k||[]){const b=o.g.getObjectByName(ad);if(b)o.kem.push([b,b.quaternion.clone(),new THREE.Quaternion().fromArray(q)])}}
+function yumusat(){requestAnimationFrame(yumusat);const t=performance.now();
+  for(const i in digerleri){const o=digerleri[i];if(!o.p1)continue;const a=Math.min(1,(t-o.t0)/o.sure);
+    o.g.position.lerpVectors(o.p0,o.p1,a);o.g.rotation.y=o.r0+o.dr*a;for(const[b,q0,q1]of o.kem)b.quaternion.slerpQuaternions(q0,q1,a)}}
+requestAnimationFrame(yumusat);
 function bagla(c,host){c.on('open',()=>{baglar.push(c);durum(host)});
   c.on('data',m=>{if(!m||m.v!==SURUM)return;if(m.t)return agMesaj(m,c,host);al(m);if(host)for(const d of baglar)if(d!==c&&d.open)d.send(m)});
   c.on('close',()=>{baglar=baglar.filter(d=>d!==c);if(host)durum(true);if(!host&&sonOda){yaz2('Yeniden bağlanılıyor...');peer.destroy();setTimeout(()=>sonOda&&online(sonOda),500+Math.random()*2000)}})}
@@ -832,7 +842,7 @@ function online(oda){sonOda=oda;if(!window.Peer)return yaz2('Çevrimdışı (int
   peer.on('open',()=>{yaz2('Oda kuruldu');peer.on('connection',c=>bagla(c,true))});
   peer.on('error',e=>{if(e.type==='unavailable-id'){peer=new Peer();peer.on('open',()=>bagla(peer.connect(oda),false));peer.on('error',h=>{yaz2('Bağlantı hatası: '+h.type+' | tekrar deneniyor');const eski=peer;setTimeout(()=>{if(sonOda&&peer===eski&&!baglar.length){eski.destroy();online(sonOda)}},3000)})}else yaz2('Bağlantı hatası: '+e.type)})}
 setInterval(()=>{for(const i in digerleri){const o=digerleri[i];if(Date.now()-o.son>4000){if(o.g.parent)o.g.parent.remove(o.g);delete digerleri[i]}}
-  if(!peer||!baglar.length)return;const m={v:SURUM,i:peer.id,n:nick,h:simdi.ad,p:oyuncu.position.toArray(),r:oyuncu.rotation.y,k:(kemikler||[]).map(k=>[k.o.name,k.o.quaternion.toArray()])};
+  if(!peer||!baglar.length)return;const m={v:SURUM,i:peer.id,n:nick,h:simdi.kim||simdi.ad,p:oyuncu.position.toArray(),r:oyuncu.rotation.y,k:(kemikler||[]).map(k=>[k.o.name,k.o.quaternion.toArray()])};
   for(const c of baglar)if(c.open)c.send(m)},100);
 el('oyna').onclick=()=>{nick=el('nick').value.trim()||'Gezgin';oyuncu.add(etiket(nick));
   el('menu').style.display='none';git(bas,8);

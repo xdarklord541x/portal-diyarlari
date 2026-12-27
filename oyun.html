@@ -101,7 +101,7 @@ let zemY=0,kilit=null,dur=false,ekCiz=()=>{};
 addEventListener('keydown',e=>{if(e.code!=='KeyQ'||e.repeat)return;
   if(kilit){kilit=null;return mesaj('Kilit açıldı')}
   const p=oyuncu.position,uzak=m=>Math.hypot(m.g.position.x-p.x,m.g.position.z-p.z);
-  if(simdi===orman)kilit=moblar.filter(m=>m.hp>0&&uzak(m)<30).sort((a,b)=>uzak(a)-uzak(b))[0]||null;
+  if(simdi!==bas)kilit=moblar.filter(m=>m.h===simdi&&m.hp>0&&uzak(m)<30).sort((a,b)=>uzak(a)-uzak(b))[0]||null;
   mesaj(kilit?'Kilitlendi: '+kilit.t.ad:'Yakında hedef yok')});
 // Prosedürel gürültü (value noise + fbm)
 const karma=(x,z)=>{const v=Math.sin(x*127.1+z*311.7)*43758.5453;return v-Math.floor(v)};
@@ -394,7 +394,7 @@ for(const d of[0,1])cubuk(kafa,[-.08+d*.07,.15-d*.05,.215],[-.03+d*.07,.2-d*.05,
 const S='Sen',A='Yaşlı Savaşçı';
 const TANISMA=[[S,'Merhaba amca.'],[A,'Merhaba genç.'],[S,'Amca, ben de savaşçı olmak istiyorum.'],[A,'O zaman ormanda mob kes.'],[A,'5 level olunca gel.']];
 const BEKLE=[[A,'Henüz 5 level olmadın. Ormanda mob kesmeye devam et.']];
-const USTA=[[S,'Amca, 5 level oldum.'],[A,'Aferin genç.'],[A,'Kazandığın level puanlarıyla AD, saldırı hızı ve zırhını arttırabilirsin.']];
+const USTA=[[S,'Amca, 5 level oldum.'],[A,'Aferin genç.'],[A,'Kazandığın level puanlarıyla AD, saldırı hızı ve zırhını arttırabilirsin.'],[A,'Artık başka yerlerde de kasılabilirsin: çölde ve karanlık diyarda. Ama yaratıkların seviyesine dikkat et.']];
 let SOZLER=TANISMA,gorev=0;
 const konus=document.getElementById('konus'),kutuYazi=document.getElementById('diyalog'),tuslar=document.getElementById('tuslar');
 let soz=-1,yakin=false,pazarYakin=false,pAcik=false,pTur='';
@@ -501,14 +501,28 @@ for(const x of[-.18,.18])ekle(sirt3,new THREE.TorusGeometry(.115,.017,8,20),KOYU
 
 const TUR={ayi:{ad:'Zombi Ayı',ikon:'🐻',hp:80,dmg:14,xp:40,hiz:4,b:1.45,renk:0x5a3d28,esya:'Ayı Postu'},
   domuz:{ad:'Zombi Domuz',ikon:'🐗',hp:50,dmg:9,xp:25,hiz:5,b:1,renk:0x4a382c,esya:'Domuz Dişi'},
-  kurt:{ad:'Zombi Kurt',ikon:'🐺',hp:35,dmg:7,xp:20,hiz:6.5,b:.95,renk:0x7c7a75,esya:'Kurt Dişi'}};
+  kurt:{ad:'Zombi Kurt',ikon:'🐺',hp:35,dmg:7,xp:20,hiz:6.5,b:.95,renk:0x7c7a75,esya:'Kurt Dişi'},
+  mumya:{ad:'Mumya',ikon:'🧟',hp:160,dmg:22,xp:80,hiz:3,b:1.2,renk:0xd8c9a0,esya:'Domuz Dişi',insan:1},
+  iskelet:{ad:'İskelet',ikon:'💀',hp:120,dmg:18,xp:60,hiz:4.5,b:1.1,renk:0xe6e2d0,esya:'Kurt Dişi',insan:1}};
+const SEV={kurt:[2,'#7dff6a','Kolay'],domuz:[3,'#d8ff5a','Kolay'],ayi:[5,'#ffd23a','Orta'],iskelet:[8,'#ff8a2a','Zor'],mumya:[10,'#ff4a4a','Çok zor']};
+function sevEtiket(tur,y){const[sv,r,z]=SEV[tur],c=document.createElement('canvas');c.width=256;c.height=48;const k=c.getContext('2d');k.font='bold 30px sans-serif';k.textAlign='center';k.lineWidth=5;
+  const y1='Sv '+sv+' '+TUR[tur].ad+' · '+z;k.strokeText(y1,128,34,250);k.fillStyle=r;k.fillText(y1,128,34,250);
+  const e=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));e.scale.set(3.2,.6,1);e.position.y=y;return e}
+function insanYap(tur,h){const t=TUR[tur],g=new THREE.Group(),govde=new THREE.Group(),kafa=new THREE.Group();govde.scale.setScalar(t.b);g.add(govde);
+  const m0=new THREE.MeshStandardMaterial({color:t.renk,roughness:.9}),koyu=new THREE.MeshStandardMaterial({color:0x3a2e22}),goz=new THREE.MeshBasicMaterial({color:tur==='mumya'?0x5aff6a:0xff3b1f});
+  const k=(a,geo,x,y,z,m=m0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;a.add(o);return o},ince=tur==='iskelet',sil=(r,u)=>new THREE.CylinderGeometry(r,r,u,8);
+  k(govde,sil(ince?.06:.26,.75),0,1.25,0);for(let i=0;i<4;i++)k(govde,new THREE.TorusGeometry(ince?.22:.27,.035,6,14),0,1.02+i*.16,0,ince?m0:koyu).rotation.x=Math.PI/2+(ince?0:(i%2-.5)*.3);
+  kafa.position.y=1.85;govde.add(kafa);k(kafa,oval(.23,.25,.22),0,0,0);for(const x of[-.08,.08])k(kafa,oval(.045,.045,.03),x,.03,.21,goz);
+  const ayak=[];for(const[x,y,u]of[[-.15,.85,.85],[.15,.85,.85],[-.34,1.55,.7],[.34,1.55,.7]]){const a=new THREE.Group();a.position.set(x,y,0);govde.add(a);k(a,sil(ince?.05:.11,u),0,-u/2,0);ayak.push(a)}
+  const bar=new THREE.Sprite(new THREE.SpriteMaterial({color:0xff3030}));bar.scale.set(2,.18,1);bar.position.y=2.3*t.b+.1;g.add(bar,sevEtiket(tur,2.3*t.b+1.35));
+  const m={t,g,bar,ayak,kafa,govde,h,bekle:0,dogus:0,faz:rast(0,6)};h.s.add(g);yerlestir(m);moblar.push(m)}
 const moblar=[],dusenler=[],kurk=desen('#ddd',['#fff','#999','#bbb','#777']);kurk.repeat.set(2,2);
 const oval=(x,y,z)=>new THREE.SphereGeometry(1,14,10).scale(x,y,z);
 const tuyler={};
 function yerlestir(m){
   let x,z;
   if(m.gol){const[gx,gz,r]=m.gol,a=rast(0,6.3);x=gx+Math.cos(a)*(r+1);z=gz+Math.sin(a)*(r+1);m.g.rotation.y=Math.atan2(gx-x,gz-z)}
-  else{do[x,z]=nokta();while(Math.hypot(x,z-282)<45);m.g.rotation.y=rast(0,6.3)}
+  else{do[x,z]=nokta();while(Math.hypot(x,z-282)<45);if(m.govde&&m.h===karanlik)m.govde.position.y=-2.6;m.g.rotation.y=rast(0,6.3)}
   m.g.position.set(x,0,z);m.hp=m.t.hp;m.bar.scale.x=2;m.bar.center.x=.5;
 }
 function mobYap(tur,gol){
@@ -531,14 +545,15 @@ function mobYap(tur,gol){
   k(govde,oval(.12,.18,.22),.4,1,-.2,0x6e2b25);
   const ayak=[];for(const x of[-1,1])for(const z of[-.5,.5]){const a=new THREE.Group();a.position.set(x*(ayi?.36:.27),.85,z);govde.add(a);
     k(a,new THREE.CylinderGeometry(ayi?.2:.14,ayi?.14:.07,.8,9),0,-.38,0);k(a,oval(ayi?.17:.09,.09,ayi?.22:.13),0,-.79,.05);ayak.push(a)}
-  const bar=new THREE.Sprite(new THREE.SpriteMaterial({color:0xff3030}));bar.scale.set(2,.18,1);bar.position.y=1.9*t.b+.3;g.add(bar);
-  const m={t,g,bar,ayak,kafa:bas3,gol,bekle:0,dogus:0,faz:rast(0,6)};orman.s.add(g);yerlestir(m);moblar.push(m);
+  const bar=new THREE.Sprite(new THREE.SpriteMaterial({color:0xff3030}));bar.scale.set(2,.18,1);bar.position.y=1.9*t.b+.3;g.add(bar,sevEtiket(tur,1.9*t.b+1.55));
+  const m={t,g,bar,ayak,kafa:bas3,h:orman,gol,bekle:0,dogus:0,faz:rast(0,6)};orman.s.add(g);yerlestir(m);moblar.push(m);
 }
 const turler=['ayi','domuz','kurt'];
 for(let i=0;i<66;i++)mobYap(turler[i%3]);
 for(const gol of GOLLER)for(let i=0;i<7;i++)mobYap(turler[i%3],gol);
+for(let i=0;i<30;i++){insanYap('mumya',col);insanYap('iskelet',karanlik)}
 let hedef=null,hedefSure=0;
-function hedefCiz(){const e=$('hedef');e.style.display=hedef&&hedefSure>0&&simdi===orman?'flex':'none';if(e.style.display==='none')return;
+function hedefCiz(){const e=$('hedef');e.style.display=hedef&&hedefSure>0&&hedef.h===simdi?'flex':'none';if(e.style.display==='none')return;
   const h=Math.max(0,Math.ceil(hedef.hp)),yazi=`<div style="font-size:30px">${hedef.t.ikon}</div><div><b>${hedef.t.ad}</b>${cubuk2(h,hedef.t.hp,'#d62f2f',h+'/'+hedef.t.hp)}</div>`;
   if(e.dataset.son!==yazi){e.dataset.son=yazi;e.innerHTML=yazi}}
 
@@ -553,10 +568,10 @@ const ANAHTAR={ // [an, omuz x, omuz y, dirsek, gövde dönüşü, kılıç aç�
 // Ağırlık: kol ve kılıç hedefi yay gibi izler (gecikme, hız, geri sekme)
 const YAY=[[420,30],[420,30],[380,28],[260,24],[230,17]],durumY=[.2,0,.3,0,-.9],hizY=[0,0,0,0,0];
 let zamanV=0,sureV=.6,vurulan=new Set(),sars=0,donus=0;
-const uzakta=m=>Math.hypot(m.g.position.x-oyuncu.position.x,m.g.position.z-oyuncu.position.z);
+const uzakta=m=>m.h!==simdi?1e9:Math.hypot(m.g.position.x-oyuncu.position.x,m.g.position.z-oyuncu.position.z);
 function saldir(){
   if(vurus>0||soz>=0)return;vurus=1/hizi();sureV=Math.max(.35,Math.min(.65,vurus));zamanV=0;vurulan.clear();iz.length=0;if(secili==='Kılıç')cal(SES_VUR);
-  vurTip=simdi===orman&&moblar.some(m=>m.hp>0&&m.hp<=hasar()&&uzakta(m)<2.6+m.t.b)?'asagi':['capraz','sol','yukari','sag','sapla'][sira++%5];
+  vurTip=moblar.some(m=>m.hp>0&&m.hp<=hasar()&&uzakta(m)<2.6+m.t.b)?'asagi':['capraz','sol','yukari','sag','sapla'][sira++%5];
 }
 
 // Engebeli arazi: göller, geçitler ve dağ eteği düz kalır
@@ -610,7 +625,7 @@ function kilicFizik(dt){
   if(aktif&&t>.3&&t<.8){
     kilic.localToWorld(dip.set(0,.3,0));kilic.localToWorld(uc.set(0,2.1,0));
     iz.unshift([dip.clone(),uc.clone()]);if(iz.length>12)iz.pop();
-    if(simdi===orman)for(const m of moblar){if(m.hp<=0||vurulan.has(m))continue;
+    for(const m of moblar){if(m.h!==simdi||m.hp<=0||vurulan.has(m))continue;
       // kılıcın (ve kolun) geçtiği çizgi hayvana değdi mi
       const ax=oyuncu.position.x,az=oyuncu.position.z,bx=uc.x-ax,bz=uc.z-az,q=m.g.position;
       const h=Math.max(0,Math.min(1,((q.x-ax)*bx+(q.z-az)*bz)/(bx*bx+bz*bz||1)));
@@ -737,7 +752,7 @@ function dongu(){
   // ağaç, kaya ve hayvanlarla çarpışma
   const it=(x,z,r)=>{const dx=p.x-x,dz=p.z-z,u=Math.hypot(dx,dz);if(u<r+.4&&u>.001){p.x=x+dx/u*(r+.4);p.z=z+dz/u*(r+.4)}};
   for(const e of simdi.s.userData.engel||[])if(Math.abs(e[0]-p.x)<e[2]+3&&Math.abs(e[1]-p.z)<e[2]+3)it(...e);
-  if(simdi===orman&&p.y<1)for(const m of moblar)if(m.hp>0)it(m.g.position.x,m.g.position.z,.6*m.t.b);
+  if(p.y<1)for(const m of moblar)if(m.h===simdi&&m.hp>0)it(m.g.position.x,m.g.position.z,.6*m.t.b);
   const surat=Math.hypot(vx,vz),genlik=Math.min(1,surat/9);
   adim+=dt*surat*1.1;salla=Math.sin(adim)*.65*genlik;
   const havada=p.y>0;
@@ -755,7 +770,7 @@ function dongu(){
   }
   if(simdi===col)for(const[a,b,r]of PIR){const dx=p.x-a,dz=p.z-b,u=r+.6;if(Math.abs(dx)<u&&Math.abs(dz)<u){if(Math.abs(dx)>Math.abs(dz))p.x=a+Math.sign(dx)*u;else p.z=b+Math.sign(dz)*u}}
   zemY=taban(p.x,p.z);p.y+=zemY;
-  if(simdi===orman)for(const m of moblar)m.g.position.y=yuk(m.g.position.x,m.g.position.z);
+  for(const m of moblar)if(m.h===orman)m.g.position.y=yuk(m.g.position.x,m.g.position.z);
   if(birinci){
     kam.position.set(p.x,2.25*BUYUK+p.y+Math.abs(salla)*.08,p.z);
     kam.rotation.set(egim,yon,0,'YXZ');
@@ -996,7 +1011,7 @@ function haritaCiz(p){const k=el('hRes').getContext('2d'),S=v=>240+v*.77,n=(x,z,
   n(p.x,p.z,5,'#ffe14a','Sen')}
 ekCiz=dt=>{const p=oyuncu.position,z=saat.elapsedTime;cim.zam.value=z;cimle(p);
   for(const w of sular){const u=w.position;w.visible=simdi===orman&&Math.hypot(p.x-u.x,p.z-u.z)<120;w.material.uniforms.t.value=z;w.material.uniforms.p.value.set(p.x,1,p.z)}
-  if(simdi===orman&&!dur)hayvan(dt,z);
+  if(simdi!==bas&&!dur)hayvan(dt,z);
   const h=oyunda&&hedefNokta(p);el('pusula').style.display=h?'block':'none';
   if(h){const dx=h.x-p.x,dz=h.z-p.z;el('ok').style.transform='rotate('+Math.atan2(dx*Math.cos(yon)-dz*Math.sin(yon),-dx*Math.sin(yon)-dz*Math.cos(yon))+'rad)';el('kadran').style.transform='rotate('+yon+'rad)';el('mesafe').textContent=Math.round(Math.hypot(dx,dz))+' m'}
   if(haritaAcik)haritaCiz(p)};
@@ -1127,10 +1142,11 @@ const eskiCiz=ekCiz;ekCiz=dt=>{eskiCiz(dt);if(!dur||baglar.length)mobAdim(dt);
  for(const i in digerleri){const o=digerleri[i];if(!o.pel){o.pel=new THREE.Mesh(pel2.geometry.clone(),pel2.material);o.pel.userData=Object.assign({},pel2.userData,{onceki:o.g.position.clone(),hiz:0});o.pel.castShadow=true;o.pel.frustumCulled=false;o.g.add(o.pel)}dalga(o.pel,o.g.position,dt)}};
 // ortak moblar: odayı kuran yönetir, diğerleri onun gönderdiğini gösterir
 function misafirMi(){return!!(peer&&sonOda&&baglar.length&&peer.id!==sonOda)}
-function mobAdim(dt){const misafir=misafirMi(),zaman0=saat.elapsedTime,burada=simdi===orman,hepsi=[];
- if(burada&&!dur&&!document.hidden)hepsi.push(oyuncu.position);
- for(const i in digerleri){const g=digerleri[i].g;if(g.parent===orman.s)hepsi.push(g.position)}
- for(const m of moblar){const q=m.g.position;
+function mobAdim(dt){const misafir=misafirMi(),zaman0=saat.elapsedTime,hepsi=[];
+ for(const m of moblar){const q=m.g.position,burada=m.h===simdi;hepsi.length=0;
+  if(burada&&!dur&&!document.hidden)hepsi.push(oyuncu.position);
+  for(const i in digerleri){const g=digerleri[i].g;if(g.parent===m.h.s)hepsi.push(g.position)}
+  if(m.govde&&m.govde.position.y<0){if(!hepsi.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<22)){m.g.visible=false;continue}m.govde.position.y=Math.min(0,m.govde.position.y+dt*1.8)}
   if(m.hp<=0){m.g.visible=false;if(!misafir&&(m.dogus-=dt)<0)yerlestir(m);continue}
   m.g.visible=burada&&uzakta(m)<130;
   if(misafir&&m.ag){const k=Math.min(1,dt*12);q.x+=(m.ag[0]-q.x)*k;q.z+=(m.ag[1]-q.z)*k;m.g.rotation.y=m.ag[2]}
@@ -1153,7 +1169,7 @@ function mobHasar(m,d,kim,ix,iz){if(m.hp<=0)return;const vuran=m.vuranlar||(m.vu
  for(const k of vuran){if(k==='ben')odul(m);else{const c=baglar.find(c=>c.peer===k);if(c&&c.open)c.send({v:SURUM,t:'odul',j:moblar.indexOf(m)})}}vuran.clear()}
 function vur(m){vurulan.add(m);const u=uzakta(m)||1,q=m.g.position,ix=(q.x-oyuncu.position.x)/u*9,iz=(q.z-oyuncu.position.z)/u*9;hedef=m;hedefSure=5;sars=.12;
  if(misafirMi())baglar[0].send({v:SURUM,t:'vur',j:moblar.indexOf(m),d:hasar(),x:ix,z:iz});else mobHasar(m,hasar(),'ben',ix,iz);hud()}
-function agMesaj(d,c,host){
+function agMesaj(d,c,host){if(d.t==='surum')return window.guncellemeGeldi?.();
  if(d.t==='mob'&&!host)d.m.forEach(([x,z,r,hp],j)=>{const m=moblar[j];if(!m)return;const q=m.g.position;
    if((m.hp<=0&&hp>0)||Math.hypot(x-q.x,z-q.z)>6){q.x=x;q.z=z}m.hp=hp;m.ag=[x,z,r]});
  else if(d.t==='vur'&&host){const m=moblar[d.j];if(m)mobHasar(m,+d.d||0,c.peer,+d.x||0,+d.z||0)}
@@ -1210,16 +1226,17 @@ const kilitle=k=>{if(!window.Peer)return;kilitP?.destroy();kilitP=new Peer('port
 addEventListener('pagehide',()=>kilitP?.destroy());
 setInterval(kaydet,1000);
 // GitHub'a yeni sürüm yüklenince oyuncuyu kaydedip oyundan çıkarır
-let surumSha=null,atildi=false;
-async function surumBak(){if(atildi)return;try{
+let surumSha=null,atildi=false,sonBakis=0;
+async function surumBak(){if(atildi||Date.now()-sonBakis<20000)return;sonBakis=Date.now();try{
   const r=await fetch('https://api.github.com/repos/xdarklord541x/portal-diyarlari/commits?path=oyun.html&per_page=1',{cache:'no-store'});if(!r.ok)return;
   const sha=(await r.json())[0]?.sha;if(!sha)return;if(!surumSha){surumSha=sha;return}if(sha===surumSha)return;
-  atildi=true;kaydet();aktif=null;kilitP?.destroy();
+  for(const c of baglar)if(c.open)c.send({v:SURUM,t:'surum'});guncellemeGeldi()}catch(e){}}
+window.guncellemeGeldi=function(){if(atildi)return;atildi=true;kaydet();aktif=null;kilitP?.destroy();
   const uyg=navigator.userAgent.includes('Electron'),u=document.createElement('div');
   u.style.cssText='position:fixed;inset:0;z-index:9999;background:#000e;color:#fff;display:flex;align-items:center;justify-content:center;font:22px sans-serif;text-align:center';
-  u.textContent='Güncelleme geldi! '+(uyg?'Oyun 10 saniye içinde kapanacak, tekrar aç.':'Sayfa 10 saniye içinde yenilenecek.');document.body.appendChild(u);
-  setTimeout(()=>uyg?window.close():location.reload(),10000)}catch(e){}}
-surumBak();setInterval(surumBak,120000);addEventListener('pagehide',kaydet);
+  u.textContent='Güncelleme geldi! '+(uyg?'Oyun 4 saniye içinde kapanacak, tekrar aç.':'Sayfa 4 saniye içinde yenilenecek.');document.body.appendChild(u);
+  setTimeout(()=>uyg?window.close():location.reload(),4000)};
+surumBak();setInterval(surumBak,65000);addEventListener('focus',surumBak);addEventListener('pagehide',kaydet);
 $('cik').addEventListener('click',()=>{kaydet();aktif=null;kilitP?.destroy();kilitP=null});
 $('kur').onclick=()=>{const b=bilgi();if(!b)return;if($('sifre').value!==$('sifre2').value)return yaz('İki şifre aynı değil.');
   if(hesaplar[b.k])return yaz('Bu adla hesap var. Şifreni yazıp OYNA’ya bas.');

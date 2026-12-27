@@ -261,6 +261,9 @@ portal(bas,-120,-178,0x8a4bff,karanlik,'Gece Diyarı');
 portal(bas,120,-178,0xff9a1f,col,'Çöl');
 for(const h of[karanlik,col])portal(h,0,288,0x35c8ff,bas,'Başlangıç');
 portal(orman,0,282,0x35c8ff,bas,'Başlangıç');
+// Başlangıcın arkasında sağ ve sol: adsız, düz, orman büyüklüğünde alanlar
+for(const x of[-185,185]){const d=harita('',{ufuk:0xcfe3ee,tepe:0x5b8fd0,yansi:0x4a5a30,ortam:.6,gunes:0xfff0d0,guc:1,disk:0xfff2c0,sis:950,zemin:desen('#5f8a35',['#739c3e','#4c742b','#8aab4c','#6d7f36'])});
+  d.gd=bas.gd;d.gl=bas.gl;portal(d,0,288,0x35c8ff,bas,'Başlangıç');portal(bas,x,110,0xffffff,d,'')}
 // Ormandaki çıkış dağı
 const dagMat=new THREE.MeshStandardMaterial({color:0x66705a,flatShading:true,roughness:1});
 ekle(orman.s,dagGeo(48,62,'orman'),kayaMat(),0,30,333);
@@ -316,6 +319,11 @@ const kol=d=>{const g=new THREE.Group(),on=new THREE.Group(),el=new THREE.Group(
 const kollar=[kol(-1),kol(1)];
 const fener=new THREE.PointLight(0xffd9a0,0,28);fener.position.set(0,3,-1.5);
 
+let enerji=2,bekleme=0,soluk=0,sesK;
+const enCubuk=document.createElement('div');enCubuk.style.cssText='display:none;position:fixed;left:50%;bottom:110px;width:160px;height:8px;margin-left:-80px;background:#0008;border:2px solid #222;z-index:5;pointer-events:none';
+enCubuk.innerHTML='<div style="height:100%"></div>';document.body.appendChild(enCubuk);
+function nefes(){try{sesK=sesK||new AudioContext();const n=sesK.sampleRate*.3|0,b=sesK.createBuffer(1,n,sesK.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)*.25;
+  const k=sesK.createBufferSource(),f=sesK.createBiquadFilter();k.buffer=b;f.type='bandpass';f.frequency.value=900;k.connect(f).connect(sesK.destination);k.start()}catch(e){}}
 let simdi,yon=0,egim=0,birinci=false,adim=0;
 function git(h,z,x=0){
   simdi=h;h.s.add(oyuncu,fener);oyuncu.position.set(x,0,z);zemY=0;yon=egim=0;
@@ -705,12 +713,17 @@ let vx=0,vy=0,vz=0;
 function zipla(){if(oyuncu.position.y-zemY<.01&&soz<0)vy=8.5}
 function dongu(){
   requestAnimationFrame(dongu);
-  const dt=Math.min(saat.getDelta(),.05),p=oyuncu.position;
+  const dt=Math.min(saat.getDelta(),.05),p=oyuncu.position;oyuncu.userData.boy0??=oyuncu.scale.y;
   p.y-=zemY;
   if(kilit){const q=kilit.g.position;if(simdi!==orman||kilit.hp<=0||Math.hypot(q.x-p.x,q.z-p.z)>40)kilit=null;else{yon=Math.atan2(p.x-q.x,p.z-q.z);egim=0}}
   const ileri=(basili.w?1:0)-(basili.s?1:0),yan=(basili.d?1:0)-(basili.a?1:0);
   let salla=0;
-  const hedefHiz=ileri||yan?(basili.shift?22:9)/Math.hypot(ileri,yan):0,ivme=Math.min(1,dt*(p.y>0?3:10));
+  const kosuyor=!!(basili.shift&&(ileri||yan))&&bekleme<=0;
+  if(bekleme>0){bekleme-=dt;if(bekleme<=0)enerji=2;else if((soluk-=dt)<=0){soluk=.45;nefes()}}
+  else if(kosuyor){enerji-=dt;if(enerji<=0){enerji=0;bekleme=2;soluk=0}}else enerji=Math.min(2,enerji+dt);
+  oyuncu.scale.y=oyuncu.userData.boy0*(bekleme>0?1+.025*Math.sin(bekleme*14):1);
+  enCubuk.style.display=enerji<2?'block':'none';enCubuk.firstChild.style.width=(bekleme>0?(1-bekleme/2):enerji/2)*100+'%';enCubuk.firstChild.style.background=bekleme>0?'#e0533d':'#f0cb2d';
+  const hedefHiz=ileri||yan?(kosuyor?22:9)/Math.hypot(ileri,yan):0,ivme=Math.min(1,dt*(p.y>0?3:10));
   vx+=((-Math.sin(yon)*ileri+Math.cos(yon)*yan)*hedefHiz-vx)*ivme;
   vz+=((-Math.cos(yon)*ileri-Math.sin(yon)*yan)*hedefHiz-vz)*ivme;
   p.x=Math.max(-SINIR,Math.min(SINIR,p.x+vx*dt));p.z=Math.max(-SINIR,Math.min(SINIR,p.z+vz*dt));
@@ -1149,15 +1162,21 @@ const yukle=k=>{let d=ilk;try{d=JSON.parse(localStorage.getItem('portalKayit:'+k
   ({seviye,xp,altin,puan,ekAD,ekHiz,ekZirh,can}=d);ekBD=d.ekBD||0;ekip={...d.ekip};kalkanM.visible=!!ekip.sol;gorev=d.gorev||0;soz=-1;for(const a in canta)delete canta[a];Object.assign(canta,d.canta);
   for(const w of KILICLAR)w.sahip=d.sahip.includes(w.n);
   const w=KILICLAR.find(w=>w.n===d.silah)||KILICLAR[0];silah={isim:w.n,ad:w.ad,hiz:w.hiz};kilic.scale.set(1,w.boy,1);const m=kilic.children[0];m.scale.x=w.en;m.material.color.set(w.r);if(w.ikon)SIMGE['Kılıç']=w.ikon;secili='Kılıç';aktif=k;hud()};
+let kilitP=null;
+const kilitle=k=>{if(!window.Peer)return;kilitP?.destroy();kilitP=new Peer('portaldiyari-nick-'+Array.from(k,c=>c.codePointAt(0).toString(16)).join('-'));
+  kilitP.on('error',e=>{if(e.type!=='unavailable-id')return;aktif=null;const u=document.createElement('div');
+    u.style.cssText='position:fixed;inset:0;z-index:9999;background:#000e;color:#fff;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;font:20px sans-serif;text-align:center';
+    u.innerHTML='<div>Bu adla şu an başka bir yerde oynanıyor.</div><button style="font:inherit;padding:8px 24px">Tamam</button>';u.lastChild.onclick=()=>location.reload();document.body.appendChild(u)})};
+addEventListener('pagehide',()=>kilitP?.destroy());
 setInterval(kaydet,1000);addEventListener('pagehide',kaydet);
-$('cik').addEventListener('click',()=>{kaydet();aktif=null});
+$('cik').addEventListener('click',()=>{kaydet();aktif=null;kilitP?.destroy();kilitP=null});
 $('kur').onclick=()=>{const b=bilgi();if(!b)return;if($('sifre').value!==$('sifre2').value)return yaz('İki şifre aynı değil.');
   if(hesaplar[b.k])return yaz('Bu adla hesap var. Şifreni yazıp OYNA’ya bas.');
   hesaplar[b.k]=b.o;
   try{localStorage.setItem('portalHesaplar',JSON.stringify(hesaplar));mod(false);yaz('Hesap kuruldu. Şimdi şifreni yazıp OYNA’ya bas.')}
   catch(e){yaz('Hesap kuruldu ama tarayıcı kaydedemedi; sayfa kapanınca silinir.')}};
 document.addEventListener('click',e=>{if(e.target.id!=='oyna')return;const b=bilgi();
-  if(b&&hesaplar[b.k]===b.o){yukle(b.k);$('sifre').value='';yaz('');return}
+  if(b&&hesaplar[b.k]===b.o){yukle(b.k);kilitle(b.k);$('sifre').value='';yaz('');return}
   e.stopImmediatePropagation();e.preventDefault();
   if(acik===null){mod(false);bilgi()}
   if(b)yaz(hesaplar[b.k]?'Şifre yanlış.':'Böyle bir hesap yok. Önce HESAP KUR’a bas.')},true);

@@ -1374,7 +1374,7 @@ let acik=false,n=0,t0=performance.now(),ms=null;try{acik=localStorage.getItem('p
 const dugme=document.getElementById('fpsAc'),yaz=()=>dugme.textContent='FPS / MS: '+(acik?'Açık':'Kapalı');yaz();
 dugme.onclick=()=>{acik=!acik;yaz();try{localStorage.setItem('portalFps',acik?'1':'0')}catch(e){}};
 const olc=async()=>{let m=null;for(const c of baglar){const pc=c&&c.peerConnection;if(!pc)continue;try{(await pc.getStats()).forEach(r=>{if(r.type==='candidate-pair'&&r.nominated&&r.currentRoundTripTime!=null)m=Math.max(m||0,Math.round(r.currentRoundTripTime*1000))})}catch(e){}}ms=m};
-const v=new THREE.Vector3(),q=new THREE.Quaternion(),q2=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),olcu=new THREE.Vector3(),once=ekCiz;
+const v=new THREE.Vector3(),q=new THREE.Quaternion(),q2=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),olcu=new THREE.Vector3(),dirsek=new THREE.Vector3(),egik=new THREE.Quaternion(),duzQ=new THREE.Quaternion(),once=ekCiz;
 ekCiz=dt=>{once(dt);
  if(bekle>0&&!dur){bekle-=dt;if(bekle<=0)hak=3}
  b+=((tutuyor()?1:0)-b)*Math.min(1,dt*14);
@@ -1382,10 +1382,13 @@ ekCiz=dt=>{once(dt);
  if(h&&ekip.sol){const k=kollar[0],on=k.userData.on;
   if(b>.01){k.rotation.set(k.rotation.x+(.8-k.rotation.x)*b,k.rotation.y*(1-b),k.rotation.z+(.3-k.rotation.z)*b);on.rotation.x+=(1.2-on.rotation.x)*b;if(kemikler)sovalyeOynat()}
   oyuncu.updateMatrixWorld(true);oyuncu.worldToLocal(h.getWorldPosition(v));
+  // ön kolun eğimi (elden dirseğe); tutarken kalkan dikleşir
+  oyuncu.worldToLocal((kemikler?h.parent.parent:h.parent).getWorldPosition(dirsek)).sub(v).normalize();
+  egik.setFromUnitVectors(Y,dirsek).slerp(duzQ,b);
   // boşta: sol elin dış yanında; tutarken: gövdenin önünde
   v.x+=-.17+.42*b;v.y+=-.15*b;v.z-=.14*b;
   h.worldToLocal(oyuncu.localToWorld(v));kalkanM.position.copy(v);
-  kalkanM.quaternion.copy(h.getWorldQuaternion(q).invert()).multiply(oyuncu.getWorldQuaternion(q2)).multiply(q.setFromAxisAngle(Y,(1-b)*Math.PI/2));
+  kalkanM.quaternion.copy(h.getWorldQuaternion(q).invert()).multiply(oyuncu.getWorldQuaternion(q2)).multiply(egik).multiply(q.setFromAxisAngle(Y,(1-b)*Math.PI/2));
   kalkanM.scale.setScalar(BUYUK*1.35/h.getWorldScale(olcu).x)}
  const g=oyunda&&ekip.sol&&(bas||bekle>0);kg.style.display=g?'block':'none';if(g)kg.textContent=bekle>0?'KALKAN BEKLE '+Math.max(0,bekle).toFixed(1)+' sn':'KALKAN '+'■'.repeat(hak)+'□'.repeat(3-hak);
  n++;const s=performance.now();fk.style.display=acik&&oyunda?'block':'none';

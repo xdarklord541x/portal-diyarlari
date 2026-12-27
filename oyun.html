@@ -330,7 +330,7 @@ const fener=new THREE.PointLight(0xffd9a0,0,28);fener.position.set(0,3,-1.5);
 let enerji=3,bekleme=0,soluk=0,sesK;
 const enCubuk=document.createElement('div');enCubuk.style.cssText='display:none;position:fixed;left:50%;bottom:110px;width:160px;height:8px;margin-left:-80px;background:#0008;border:2px solid #222;z-index:5;pointer-events:none';
 enCubuk.innerHTML='<div style="height:100%"></div>';document.body.appendChild(enCubuk);
-let simdi,yon=0,egim=0,birinci=false,adim=0;
+let simdi,yon=0,egim=0,birinci=false,adim=0;const govdeK=new THREE.Object3D();
 function git(h,z,x=0){
   simdi=h;h.s.add(oyuncu,fener);oyuncu.position.set(x,0,z);zemY=0;yon=egim=0;
   fener.intensity=h===karanlik?1.4:0;
@@ -697,6 +697,7 @@ new THREE.GLTFLoader().parse(Uint8Array.from(atob(SOVALYE),c=>c.charCodeAt(0)).b
     else{const el=al('handslot'+y);solTutacak=new THREE.Group();el.add(solTutacak);
       solTutacak.quaternion.copy(dq(el).invert().multiply(duz.clone().invert()));solTutacak.scale.setScalar(.9/olcek/BUYUK)}
   });
+  liste.push(kemik('chest',govdeK));
   try{
     sirt3.scale.set(.85,.8,1.14);sirt3.position.set(0,-.3,-.13);kap.add(sirt3);kap.updateMatrixWorld(true);al('chest').attach(sirt3);sirt3.visible=false;
     tutacak.add(kilic,iksirM,etM);solTutacak.add(kalkanM);oyuncu.add(kap);kemikler=liste;sovalyeKap=kap;sovalyeOynat();
@@ -796,13 +797,17 @@ function dongu(){
   for(const e of simdi.s.userData.engel||[])if(Math.abs(e[0]-p.x)<e[2]+3&&Math.abs(e[1]-p.z)<e[2]+3)it(...e);
   if(p.y<1)for(const m of moblar)if(m.h===simdi&&m.hp>0)it(m.g.position.x,m.g.position.z,.6*m.t.b);
   const surat=Math.hypot(vx,vz),genlik=Math.min(1,surat/9);
-  adim+=dt*surat*1.1;salla=Math.sin(adim)*.65*genlik;
+  const u=oyuncu.userData,kos=u.kos=(u.kos||0)+((kosuyor&&surat>13?1:0)-(u.kos||0))*Math.min(1,dt*7);
+  adim+=dt*surat*(1.1-.55*kos);salla=Math.sin(adim)*(.65+.3*kos)*genlik;
   const havada=p.y>0;
-  bacaklar.forEach((b,i)=>{const d=i?-1:1;b.rotation.x=havada?(i?.2:.7):d*salla;
-    b.userData.alt.rotation.x=havada?-1:-Math.max(0,d*Math.cos(adim))*1.1*genlik});
-  kollar.forEach((k,i)=>{const d=i?1:-1;k.rotation.set(havada?.5:d*salla*.8,0,d*(havada?.5:.09));k.userData.on.rotation.x=.2+genlik*.6});
+  bacaklar.forEach((b,i)=>{const d=i?-1:1;b.rotation.x=havada?(i?.2:.7):d*salla+.2*kos;
+    b.userData.alt.rotation.x=havada?-1:-(Math.max(0,d*Math.cos(adim))*(1.1+.8*kos)+.25*kos)*genlik});
+  kollar.forEach((k,i)=>{const d=i?1:-1;k.rotation.set(havada?.5:d*salla*(.8+.5*kos)+.25*kos,0,d*(havada?.5:.09+.08*kos));
+    k.userData.on.rotation.x=.2+genlik*.6+kos*(.7+.4*Math.max(0,d*Math.sin(adim)))});
+  govdeK.rotation.set(-.1*kos,Math.sin(adim)*.22*kos,0);
+  if(typeof sovalyeKap!=='undefined'&&sovalyeKap){const q=sovalyeKap.userData;if(q.y0===undefined)q.y0=sovalyeKap.position.y;sovalyeKap.position.y=q.y0+(havada?0:Math.abs(Math.cos(adim))*.07*kos)}
   oyuncu.scale.x=oyuncu.scale.z=BUYUK;oyuncu.scale.y=BUYUK*(1+(havada?0:Math.sin(saat.elapsedTime*2.2)*.006*(1-genlik)));
-  oyuncu.rotation.x=-genlik*(basili.shift?.14:.05);oyuncu.rotation.order='YXZ';
+  oyuncu.rotation.x=-genlik*(.05+.13*kos);oyuncu.rotation.order='YXZ';
   pel.rotation.x=-genlik*.3-(havada?.25:0);
   if(simdi===bas){const r=Math.hypot(p.x,p.z);if(r>224){p.x*=224/r;p.z*=224/r}}
   oyuncu.rotation.y=yon;fener.position.set(p.x-Math.sin(yon)*1.5,3,p.z-Math.cos(yon)*1.5);
@@ -850,7 +855,7 @@ dongu();
 <button id="kur" hidden>HESAP OLUŞTUR</button><div id="hesapMesaj" role="status"></div>
 <select id="kita"><option>Avrupa</option><option>Asya</option><option>Amerika</option><option>Afrika</option><option>Okyanusya</option></select>
 <button id="oyna">OYNA</button><button id="ayar">AYARLAR</button>
-<div id="ayarlar" hidden><button id="golge">Gölgeler: Açık</button> <button id="kalite">Kalite: Yüksek</button></div></div>
+<div id="ayarlar" hidden><button id="golge">Gölgeler: Açık</button> <button id="kalite">Kalite: Yüksek</button></div><button id="cikis" style="margin-top:auto">ÇIKIŞ</button></div>
 <style>#yukleme{justify-content:flex-end!important;padding:0 0 6vh!important}
 #yukleme>h2{position:relative;z-index:2;margin:0!important;padding:10px 48px!important;border-radius:0!important;font:bold clamp(20px,4vw,34px) 'Pixelify Sans',Georgia,serif;color:#3a2410!important;background:linear-gradient(#f1dca0,#c9a860)!important;border-top:3px solid #7a5a22;border-bottom:3px solid #7a5a22;box-shadow:0 6px 14px #0008;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 50%,100% 100%,0 100%,18px 50%);text-shadow:0 1px #fff6}
 #yukleme>h2::before{content:'◆ ';color:#2b3f7a}#yukleme>h2::after{content:' ◆';color:#2b3f7a}</style>
@@ -1172,12 +1177,12 @@ function pelerinKur(){const eski=sovalyeKap.getObjectByName('Knight_Cape'),kp=oy
 const omA=new THREE.Vector3(),omB=new THREE.Vector3();
 function dalga(pel,p,dt){const d=pel.userData,govde=pel.parent,L=govde&&govde.getObjectByName('upperarm_l'),R=govde&&govde.getObjectByName('upperarm_r');
   if(!L||!R){pel.visible=false;return}pel.visible=true;
-  const hz=Math.min(1,Math.hypot(p.x-d.onceki.x,p.z-d.onceki.z)/Math.max(dt,.001)/10);d.onceki.copy(p);d.hiz+=(hz-d.hiz)*Math.min(1,dt*6);d.faz+=dt*(2.5+d.hiz*8);
+  const v1=Math.hypot(p.x-d.onceki.x,p.z-d.onceki.z)/Math.max(dt,.001),hz=Math.min(1,v1/10),ks=d.kos=(d.kos||0)+(Math.max(0,Math.min(1,(v1-13)/9))-(d.kos||0))*Math.min(1,dt*6);d.onceki.copy(p);d.hiz+=(hz-d.hiz)*Math.min(1,dt*6);d.faz+=dt*(2.5+d.hiz*8+ks*7);
   govde.updateMatrixWorld(true);govde.worldToLocal(L.getWorldPosition(omA));govde.worldToLocal(R.getWorldPosition(omB));
   if(omA.x>omB.x){const t=omA.clone();omA.copy(omB);omB.copy(t)}
   const{taban,hiz,faz}=d,a=pel.geometry.attributes.position,orta=(omA.x+omB.x)/2,gen=omB.x-omA.x;
   for(let i=0;i<a.count;i++){const u=taban[i*3],v=.5-taban[i*3+1],s=u+.5,ust=omA.y+(omB.y-omA.y)*s+.07-Math.sin(s*Math.PI)*.02,arka=omA.z+(omB.z-omA.z)*s+.1+Math.sin(s*Math.PI)*.07;
-    a.setXYZ(i,orta+u*(gen*.95+v*.3),ust-v*(ust-.28)*(1-.3*hiz*v),arka+Math.sin(Math.min(1,v*2.2)*1.57)*.09+v*v*(.1+.7*hiz)+Math.sin(v*8-faz+u*4)*v*(.04+.09*hiz))}
+    a.setXYZ(i,orta+u*(gen*.95+v*.3)+Math.sin(faz*.6+v*3)*v*v*.22*ks,ust-v*(ust-.28)*(1-(.3*hiz+.2*ks)*v),arka+Math.sin(Math.min(1,v*2.2)*1.57)*.09+v*v*(.1+.7*hiz+.3*ks)+Math.sin(v*8-faz+u*4)*v*(.04+.09*hiz+.09*ks))}
   a.needsUpdate=true;pel.geometry.computeVertexNormals()}
 const eskiCiz=ekCiz;ekCiz=dt=>{eskiCiz(dt);if(!dur||baglar.length)mobAdim(dt);
  if(typeof sovalyeKap==='undefined'||!sovalyeKap)return;if(!pel2)pelerinKur();dalga(pel2,oyuncu.position,dt);
@@ -1345,5 +1350,6 @@ const onceki=ekCiz;ekCiz=dt=>{onceki(dt);
  if(o>=1){bitir();kilit=null;vx=vz=0;git(bas,8);mesaj('Başlangıca döndün')}};
 })();
 </script>
+<script>document.getElementById('cikis').onclick=e=>{const b=e.currentTarget;window.close();setTimeout(()=>b.textContent='Ctrl+W ile kapat',400)};</script>
 </body>
 </html>

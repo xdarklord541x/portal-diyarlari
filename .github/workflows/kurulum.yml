@@ -1,0 +1,28 @@
+name: Kurulum dosyasi olustur
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  kurulum:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Electron indir ve oyunu yerlestir
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest 'https://github.com/electron/electron/releases/download/v45.7.0/electron-v45.7.0-win32-x64.zip' -OutFile electron.zip
+          Expand-Archive electron.zip -DestinationPath paket
+          New-Item -ItemType Directory -Force paket\resources\app | Out-Null
+          Copy-Item kurulum\main.js, kurulum\package.json, kurulum\simge.ico, oyun.html paket\resources\app\
+          Rename-Item paket\electron.exe PortalDiyarlari.exe
+      - name: Kurulum programini derle
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = Get-ChildItem 'C:\Program Files*\Inno Setup *\ISCC.exe' | Select-Object -First 1
+          & $iscc.FullName kurulum\kurulum.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Releases sayfasina koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "kurulum-$env:GITHUB_RUN_NUMBER" cikti\PortalDiyarlari-Kurulum.exe --title "Kurulum $env:GITHUB_RUN_NUMBER" --notes "Indirip cift tikla."

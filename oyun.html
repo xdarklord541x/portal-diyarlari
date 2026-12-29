@@ -487,7 +487,7 @@ function hedefSec(r){const p=oyuncu.position,fx=-Math.sin(yon),fz=-Math.cos(yon)
   for(const m of yakinlar(p.x,p.z,r)){const dx=m.g.position.x-p.x,dz=m.g.position.z-p.z,u=Math.hypot(dx,dz);if(u<eu&&(dx*fx+dz*fz)/(u||1)>.4){en=m;eu=u}}return en}
 function yetenek(i){if(!kilicta()||bekY[i]>0||soz>=0||pAcik||hareket||$('canta').style.display==='block')return;
   const[,ad,cd]=yetler()[i],[tema,renk,o]=OZ[silah.isim],h=simdi,p=oyuncu.position,fx=-Math.sin(yon),fz=-Math.cos(yon);
-  bekY[i]=cd*(o.bek||1);mesaj(tema+' '+ad+'!');if(o.enerji)enerji=azEn();cal(SES_VUR);zamanV=9;iz.length=0;window.skillYolla?.(i);
+  bekY[i]=cd*(o.bek||1);mesaj(tema+' '+ad+'!');if(o.enerji)enerji=azEn();cal(SES_VUR);zamanV=9;iz.length=0;try{window.skillYolla?.(i)}catch(e){console.error(e)}
   if(silah.asa){hareket={asa:true,i,t:0,sure:.35,h};buyu(i,o,renk,h,fx,fz);hud();return}
   const g=hareket={i,t:0,sure:[.8,.92,.45,1.33][i],h,o,renk,vx:0,vz:0,vuruldu:new Set(),n:0};
   if(i===1){const m=hedefSec(16);let u=7,dx=fx,dz=fz;if(m){dx=m.g.position.x-p.x;dz=m.g.position.z-p.z;const a=Math.hypot(dx,dz)||1;dx/=a;dz/=a;u=Math.max(0,a-1.4)}
@@ -1090,10 +1090,10 @@ const SURUM='19';
 let nick='',peer,baglar=[];const digerleri={},yaz2=t=>el('ag').textContent=t;
 function al(m){if(!m||typeof m.i!=='string'||!Array.isArray(m.p))return;if(m.i===peer?.id||(nick&&m.n===nick))return;let o=digerleri[m.i];
   if(!o){if(!sovalyeKap)return;o=digerleri[m.i]={g:new THREE.Group()};const k=THREE.SkeletonUtils.clone(sovalyeKap),eskiP=k.getObjectByName('Knight_Cape');if(eskiP)eskiP.visible=false;o.g.add(k,etiket(String(m.n).slice(0,14)));o.g.scale.setScalar(BUYUK)}
-  o.son=Date.now();const h=[bas,orman,karanlik,col,...duzler].find(h=>(h.kim||h.ad)===m.h);if(!h)return;const yeni=o.g.parent!==h.s;if(yeni)h.s.add(o.g);
+  if(m.q<o.q)return;o.q=m.q;o.son=Date.now();const h=[bas,orman,karanlik,col,...duzler].find(h=>(h.kim||h.ad)===m.h);if(!h)return;const yeni=o.g.parent!==h.s;if(yeni)h.s.add(o.g);
   // gelen konuma zıplamak yerine paket aralığı boyunca kayarak git
   const t=performance.now(),p1=new THREE.Vector3().fromArray(m.p),r1=+m.r||0;
-  window.silahGoster?.(o,m.w);
+  try{window.silahGoster?.(o,m.w)}catch(e){console.error(e)}
    o.sure=Math.max(70,Math.min(300,t-(o.t0||t-110)));o.t0=t;
   if(yeni||o.g.position.distanceTo(p1)>15){o.g.position.copy(p1);o.g.rotation.y=r1}
   o.p0=o.g.position.clone();o.p1=p1;o.r0=o.g.rotation.y;o.dr=Math.atan2(Math.sin(r1-o.r0),Math.cos(r1-o.r0));
@@ -1112,7 +1112,7 @@ function online(oda){sonOda=oda;if(!window.Peer)return yaz2('Çevrimdışı (int
   peer.on('open',()=>{yaz2('Oda kuruldu');peer.on('connection',c=>bagla(c,true))});
   peer.on('error',e=>{if(e.type==='unavailable-id'){peer=new Peer();peer.on('open',()=>bagla(peer.connect(oda),false));peer.on('error',h=>{yaz2('Bağlantı hatası: '+h.type+' | tekrar deneniyor');const eski=peer;setTimeout(()=>{if(sonOda&&peer===eski&&!baglar.length){eski.destroy();online(sonOda)}},3000)})}else yaz2('Bağlantı hatası: '+e.type)})}
 setInterval(()=>{for(const i in digerleri){const o=digerleri[i];if(Date.now()-o.son>4000){if(o.g.parent)o.g.parent.remove(o.g);delete digerleri[i]}}
-  if(!peer||!baglar.length)return;const m={v:SURUM,i:peer.id,n:nick,h:simdi.kim||simdi.ad,p:oyuncu.position.toArray(),r:oyuncu.rotation.y,k:(kemikler||[]).map(k=>[k.o.name,k.o.quaternion.toArray()]),w:[silah.isim,secili==='Kılıç',kilic.rotation.x,kilic.rotation.y,kilic.rotation.z]};
+  if(!peer||!baglar.length)return;const m={v:SURUM,i:peer.id,n:nick,q:Date.now(),h:simdi.kim||simdi.ad,p:oyuncu.position.toArray(),r:oyuncu.rotation.y,k:(kemikler||[]).map(k=>[k.o.name,k.o.quaternion.toArray()]),w:[silah.isim,secili==='Kılıç',kilic.rotation.x,kilic.rotation.y,kilic.rotation.z]};
   for(const c of baglar)if(c.open)c.send(m)},100);
 el('oyna').onclick=()=>{nick=el('nick').value.trim()||'Gezgin';oyuncu.add(etiket(nick));
   el('menu').style.display='none';git(bas,0);
@@ -1136,7 +1136,7 @@ el('cik').onclick=()=>{durdur(false);oyunda=false;sonOda=null;if(peer)peer.destr
 // taş patikalar: tek gövde, iki çatal
 const YOLLAR=[[0,-1],[-1,0],[1,0],[0,1]].map(([dx,dz])=>Array.from({length:185},(_,i)=>new THREE.Vector2(dx*i*1.15,dz*i*1.15)));
 const tumYol=YOLLAR.flat();
-const yolUzak=(x,z)=>{let u=1e9;for(const q of tumYol){const d=(q.x-x)**2+(q.y-z)**2;if(d<u)u=d}return Math.sqrt(u)};
+const yolUzak=(x,z)=>Math.min(Math.hypot(x,Math.max(0,Math.abs(z)-212)),Math.hypot(z,Math.max(0,Math.abs(x)-212)));
 {const doku=desen('#a9a69d',['#bdbab0','#8d8a82','#9b978c','#c9c5ba']);doku.repeat.set(1,1);
  const tm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.74,.82,.12,7),new THREE.MeshStandardMaterial({map:doku,normalMap:NH,roughness:.82}),2600),k=new THREE.Object3D(),konan=[];let n=0;
  YOLLAR.forEach((yol,yi)=>{const v=[],ix=[];
@@ -1157,7 +1157,7 @@ const yolUzak=(x,z)=>{let u=1e9;for(const q of tumYol){const d=(q.x-x)**2+(q.y-z
 [[-15,-15],[-31,-14],[-17,-31],[-15,15],[-31,17],[-16,31],[15,15],[31,16],[17,31],[35,-16]].forEach(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);S.add(g);
  const k=(w,h,d,c,px,py,pz)=>ekle(g,new THREE.BoxGeometry(w,h,d),c,px,py,pz);k(7,4.4,6,duvar[i%3],0,2.2,0);k(7.2,.5,6.2,0x6a5a48,0,.25,0);k(1.6,2.8,.15,0x3b2416,0,1.4,3.05);
  for(const d of[-2.2,2.2]){k(1.5,1.4,.1,0x3b2416,d,2.4,3.03);k(1.2,1.1,.12,new THREE.MeshBasicMaterial({color:0xffcf7a}),d,2.4,3.05)}
- ekle(g,new THREE.ConeGeometry(5.6,3.2,4).rotateY(Math.PI/4),cati[i%3],0,6,0);k(.8,2,.8,0x6d645c,2,6,-1);e.push([x,z,4.2])});
+ ekle(g,new THREE.ConeGeometry(5.6,3.2,4).rotateY(Math.PI/4),cati[i%3],0,6,0);k(.8,2,.8,0x6d645c,2,6,-1);g.children.forEach((c,n)=>c.castShadow=n===0||c.geometry.type==='ConeGeometry');e.push([x,z,4.2])});
 for(const[x,z]of[[-5,-5],[5,-5],[-5,5],[5,5]]){ekle(S,new THREE.CylinderGeometry(.14,.2,3.4,8),0x3b2416,x,1.7,z);ekle(S,new THREE.SphereGeometry(.38,10,8),new THREE.MeshBasicMaterial({color:0xffd27a}),x,3.6,z);e.push([x,z,.35])}}
 // çimen
 const cim=(()=>{const v=[],r=[];for(let i=0;i<7;i++){const a=i*2.4,d=.08+i*.05,x=Math.cos(a)*d,z=Math.sin(a)*d,h=.3+(i%3)*.14,w=.035,ex=Math.cos(a)*.16,ez=Math.sin(a)*.16;
@@ -1436,7 +1436,7 @@ window.sohbetTus=e=>{
   if(e.code==='KeyT'&&!e.repeat&&el('menu').style.display==='none'&&el('dur').style.display==='none'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.stopImmediatePropagation();sohbetAc(true)}};
 setInterval(sohbetCiz,500);
 function agMesaj(d,c,host){
- if(d.t==='skill'){window.skillGoster?.(d);if(host)for(const b of baglar)if(b!==c&&b.open)b.send(d);return}if(d.t==='sohbet'){sohbetEkle(d.n,d.m);if(host)for(const b of baglar)if(b!==c&&b.open)b.send(d);return}if(d.t==='surum')return window.guncellemeGeldi?.();
+ if(d.t==='skill'){try{window.skillGoster?.(d)}catch(e){console.error(e)}if(host)for(const b of baglar)if(b!==c&&b.open)b.send(d);return}if(d.t==='sohbet'){sohbetEkle(d.n,d.m);if(host)for(const b of baglar)if(b!==c&&b.open)b.send(d);return}if(d.t==='surum')return window.guncellemeGeldi?.();
  if(d.t==='mob'&&!host)d.m.forEach(([x,z,r,hp],j)=>{const m=moblar[j];if(!m)return;const q=m.g.position;
    if((m.hp<=0&&hp>0)||Math.hypot(x-q.x,z-q.z)>6){q.x=x;q.z=z}m.hp=hp;m.ag=[x,z,r]});
  else if(d.t==='vur'&&host){const m=moblar[d.j];if(m)mobHasar(m,+d.d||0,c.peer,+d.x||0,+d.z||0)}
@@ -1631,9 +1631,9 @@ for(const[x,z,c]of[[-16,-10,0xa8322a],[16,-10,0x2f5d8c],[-18,8,0xc9a04e]]){ekle(
 for(const x of[-3.5,3.5])for(const z of[9,-1,-11]){sil_(.12,.16,2.4,0x4a2d17,x,1.2,z);ekle(S,new THREE.ConeGeometry(.28,.8,7),isima(0xff9a2a),x,2.75,z);engel.push([x,z,.3])}
 for(let i=0;i<8;i++){const a=i*.785;ekle(S,tas(),0x7d8078,9+Math.cos(a)*1.4,0,5+Math.sin(a)*1.4).scale.setScalar(.6)}
 ekle(S,new THREE.ConeGeometry(.8,1.8,7),isima(0xff7a1a),9,.9,5);const ates=new THREE.PointLight(0xff8a2a,1.6,22);ates.position.set(9,2,5);S.add(ates);engel.push([9,5,1.6]);
-for(let i=0;i<260;i++){const x=rast(-24,24),z=rast(-24,24);if(Math.abs(x)<3)continue;sil_(.02,.02,.5,0x3d7a2c,x,.25,z,4);ekle(S,new THREE.SphereGeometry(.13,6,4),[0xff6fa0,0xffe36b,0xffffff,0x9a7bff][i%4],x,.55,z)}
+for(let i=0;i<70;i++){const x=rast(-24,24),z=rast(-24,24);if(Math.abs(x)<3)continue;ekle(S,new THREE.SphereGeometry(.16,6,4),[0xff6fa0,0xffe36b,0xffffff,0x9a7bff][i%4],x,.2,z).castShadow=false}
 const govde=new THREE.CylinderGeometry(.35,.55,3,7),yaprak=new THREE.ConeGeometry(2.4,6,8),T=new THREE.Object3D();
-const [g1,g2]=[[govde,0x6b4423],[yaprak,0x2a7036]].map(([g,c])=>{const m=new THREE.InstancedMesh(g,mat(c),600);m.frustumCulled=false;m.castShadow=true;S.add(m);return m});
+const [g1,g2]=[[govde,0x6b4423],[yaprak,0x2a7036]].map(([g,c])=>{const m=new THREE.InstancedMesh(g,mat(c),600);m.frustumCulled=false;S.add(m);return m});
 for(let i=0;i<600;i++){const a=rast(0,6.3),r=rast(32,285),k=rast(.7,1.7);T.scale.setScalar(k);T.position.set(Math.cos(a)*r,1.5*k,Math.sin(a)*r);T.updateMatrix();g1.setMatrixAt(i,T.matrix);T.position.y=5.4*k;T.updateMatrix();g2.setMatrixAt(i,T.matrix)}
 (function sinirla(){requestAnimationFrame(sinirla);if(simdi!==egitim)return;const p=oyuncu.position,d=Math.hypot(p.x,p.z);if(d>26){p.x*=26/d;p.z*=26/d}})();
 // rehber

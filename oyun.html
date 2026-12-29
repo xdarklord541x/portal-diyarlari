@@ -415,13 +415,24 @@ yuvar(kafa,.036,TEN,0,-.02,.21);
 cubuk(kafa,[-.12,.2,.15],[.06,.06,.205],.014,.014,KUS);
 for(const d of[0,1])cubuk(kafa,[-.08+d*.07,.13-d*.05,.2],[-.03+d*.07,.18-d*.05,.185],.007,.007,KUS);
 
-const S='Sen',A='Yosa Sensei';
-const TANISMA=[[S,'Merhaba Sensei.'],[A,'Merhaba genç.'],[S,'Sensei, ben de savaşçı olmak istiyorum.'],[A,'O zaman ormanda mob kes.'],[A,'5 level olunca gel.']];
+const GX=-13,GZ=-12;
+const gorevci=new THREE.Group();gorevci.position.set(GX,0,GZ);gorevci.rotation.y=Math.PI/2;gorevci.scale.setScalar(2.3);bas.s.add(gorevci);
+for(const d of[-1,1]){cubuk(gorevci,[d*.14,.95,0],[d*.17,.08,.02],.14,.11,0x35312d);kutucuk(gorevci,.18,.14,.32,0x241a14,d*.17,.07,.07);
+  cubuk(gorevci,[d*.28,1.62,0],[d*.42,1.05,.08],.1,.07,0x2f5a8a);yuvar(gorevci,.075,TEN,d*.42,1.02,.09)}
+cubuk(gorevci,[0,.95,0],[0,1.68,0],.22,.3,0x2f5a8a);ekle(gorevci,new THREE.CylinderGeometry(.25,.26,.12,16),0x5a3b25,0,.98,0);
+yuvar(gorevci,.21,TEN,0,1.95,.02);yuvar(gorevci,.225,0x6d737c,0,2.03,-.02);for(const d of[-1,1])yuvar(gorevci,.024,0x222222,d*.075,1.97,.215);
+kutucuk(gorevci,.3,.4,.05,0xe9d3a3,0,1.3,.34);
+bas.s.userData.engel.push([GX,GZ,1.7]);
+
+const S='Sen',A='Görevci Mert';
+const TANISMA=[[S,'Merhaba.'],[A,'Merhaba genç.'],[S,'Ben de savaşçı olmak istiyorum.'],[A,'O zaman ormanda mob kes.'],[A,'5 level olunca gel.']];
 const BEKLE=[[A,'Henüz 5 level olmadın. Ormanda mob kesmeye devam et.']];
-const USTA=[[S,'Sensei, 5 level oldum.'],[A,'Aferin genç.'],[A,'Kazandığın level puanlarıyla AD, saldırı hızı ve zırhını arttırabilirsin.'],[A,'Artık başka yerlerde de kasılabilirsin: çölde ve karanlık diyarda. Ama yaratıkların seviyesine dikkat et.']];
+const USTA=[[S,'5 level oldum.'],[A,'Aferin genç.'],[A,'Kazandığın level puanlarıyla AD, saldırı hızı ve zırhını arttırabilirsin.'],[A,'Artık başka yerlerde de kasılabilirsin: çölde ve karanlık diyarda. Ama yaratıkların seviyesine dikkat et.']];
 let SOZLER=TANISMA,gorev=0;
+const ISLER={kurt:[5,25],domuz:[5,35],ayi:[5,50],mumya:[5,90],iskelet:[5,120]};
+let av=null;
 const konus=document.getElementById('konus'),kutuYazi=document.getElementById('diyalog'),tuslar=document.getElementById('tuslar');
-let soz=-1,yakin=false,pazarYakin=false,pAcik=false,pTur='';
+let soz=-1,gorevciYakin=false,yakin=false,pazarYakin=false,pAcik=false,pTur='';
 function portre(yasliMi){
   const c=document.createElement('canvas');c.width=c.height=48;const k=c.getContext('2d');
   const d=(r,x,y,w,h)=>{k.fillStyle=r;k.fillRect(x,y,w,h)};
@@ -439,10 +450,10 @@ const YUZ=[portre(false),portre(true)];
 function yaz(){const acik=soz>=0;kutuYazi.style.display=acik?'flex':'none';tuslar.style.visibility=acik?'hidden':'visible';
   if(acik){const[kim,metin]=SOZLER[soz];
     kutuYazi.innerHTML=`<div class="merdiven" style="display:flex;gap:14px;width:100%;padding:18px;background:#2a1c12;font-size:20px"><div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:16px"><div>${metin}</div><button id="sonraki" style="height:40px;padding:0 18px;font-size:16px;background:#8a4b1f">Sonraki</button></div><div style="text-align:center;font-size:14px"><img alt="${kim}" src="${YUZ[kim==='Sen'?0:1]}" style="width:min(140px,28vw);image-rendering:pixelated;display:block;border:4px solid #8a4b1f">${kim}</div></div>`}}
-function ilerle(){if(pAcik)return;if(pazarYakin&&soz<0)return pazarAc();if(!yakin&&soz<0)return;if(document.pointerLockElement)document.exitPointerLock();if(soz<0)SOZLER=gorev===0?TANISMA:seviye>=5?USTA:BEKLE;
+function ilerle(){if(pAcik)return;if(pazarYakin&&soz<0)return pazarAc();if(yakin&&soz<0)return aiAc();if(!gorevciYakin&&soz<0)return;if(soz<0&&(gorev===2||gorev===1&&seviye<5))return gorevPanel();if(document.pointerLockElement)document.exitPointerLock();if(soz<0)SOZLER=gorev===0?TANISMA:USTA;
   soz++;if(soz>=SOZLER.length){soz=-1;if(SOZLER===TANISMA)gorev=1;if(SOZLER===USTA)gorev=2;hud()}yaz()}
 konus.onclick=ilerle;kutuYazi.onclick=e=>{if(e.target.id==='sonraki')ilerle()};
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.repeat&&(yakin||pazarYakin||soz>=0||!kilicta()))ilerle()});
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e'&&!e.repeat&&(yakin||gorevciYakin||pazarYakin||soz>=0||!kilicta()))ilerle()});
 
 // Savaş, seviye ve envanter
 const $=i=>document.getElementById(i);
@@ -534,11 +545,11 @@ function yetHud(){const k=kilicta(),e=$('eller'),yer=k?document.body:$('alt');if
   let y=$('yetenek');if(!y){y=document.createElement('div');y.id='yetenek';$('alt').appendChild(y);y.onpointerdown=ev=>{const b=ev.target.closest('button');if(b)yetenek(+b.dataset.y)}}
   y.style.display=k?'flex':'none';if(yetIz===silah.isim)return;yetIz=silah.isim;const[tema,renk]=OZ[silah.isim];
   y.innerHTML=yetler().map(([t,ad],i)=>`<button data-y="${i}" style="--r:${renk}" title="${tema} ${ad}"><b>${t}</b>${ad}<i></i></button>`).join('')}
-addEventListener('keydown',ev=>{const i=['KeyQ','KeyE','KeyX','KeyR'].indexOf(ev.code);if(i<0||ev.repeat||(i===1&&(yakin||pazarYakin)))return;yetenek(i)});
+addEventListener('keydown',ev=>{const i=['KeyQ','KeyE','KeyX','KeyR'].indexOf(ev.code);if(i<0||ev.repeat||(i===1&&(yakin||gorevciYakin||pazarYakin)))return;yetenek(i)});
 function hud(){
   duzenle();secili=duzen[secNo]||'';yetHud();
-  const metin=gorev===0||(gorev===1&&seviye>=5)?'Yosa Sensei’yi bul':gorev===1?`Ormanda mob kes: ${seviye}/5 level`:'Tamamlandı: Savaşçının ilk dersi';
-  $('gorev').innerHTML=`<div class="merdiven" style="background:#e9d3a3;color:#3a2410;padding:12px 16px"><b>📜 Görevler</b><div style="margin-top:6px">${gorev===2?'✅':'❗'} ${metin}</div></div>`;
+  const metin=gorev===0||(gorev===1&&seviye>=5)?'Görevci Mert’i bul':gorev===1?`Ormanda mob kes: ${seviye}/5 level`:'Tamamlandı: Savaşçının ilk dersi';
+  $('gorev').innerHTML=`<div class="merdiven" style="background:#e9d3a3;color:#3a2410;padding:12px 16px"><b>📜 Görevler</b><div style="margin-top:6px">${gorev===2?'✅':'❗'} ${metin}</div>${av?`<div style="margin-top:6px">⚔️ ${TUR[av.t].ad}: ${av.n}/${ISLER[av.t][0]}</div>`:''}</div>`;
   $('durum').innerHTML=cubuk2(can,azami(),'#d62f2f',`Can ${Math.ceil(can)}/${azami()}`)+cubuk2(xp,seviye*45,'#c99a12',`Seviye ${seviye} · XP ${xp}/${seviye*45}`)+`<b>💰 Altın: ${altin}</b>`;
   {let b=$('lvPuan');if(!b){b=document.createElement('button');b.id='lvPuan';b.onclick=()=>levelAc();document.body.appendChild(b)}
   b.textContent=`⭐ Level Puanı: ${puan} (L)`;const q=$('durum').getBoundingClientRect();if(q.height){b.style.left=q.left+'px';b.style.top=q.bottom+10+'px'}}
@@ -1010,9 +1021,9 @@ function dongu(){
   gok.material.uniforms.y.value.copy(disk.position).sub(kam.position).normalize();
   bocek.position.y=Math.sin(saat.elapsedTime*1.5)*.3;
   sagEl.position.x=Math.sin(saat.elapsedTime*3)*.035;sagEl.position.y=Math.sin(saat.elapsedTime*6)*.012;
-  {const a=Math.hypot(p.x-PAZ.x,p.z-PAZ.z),b=Math.hypot(p.x-NX,p.z-NZ);pazarYakin=simdi===bas&&a<12&&a<b;yakin=simdi===bas&&!pazarYakin&&b<7}
-  if(!yakin&&soz>=0){soz=-1;yaz()}
-  konus.style.display=(yakin||pazarYakin)&&soz<0&&!pAcik?'block':'none';
+  {const a=Math.hypot(p.x-PAZ.x,p.z-PAZ.z),b=Math.hypot(p.x-NX,p.z-NZ);pazarYakin=simdi===bas&&a<12&&a<b;yakin=simdi===bas&&!pazarYakin&&b<7;gorevciYakin=simdi===bas&&Math.hypot(p.x-GX,p.z-GZ)<7}
+  if(!gorevciYakin&&soz>=0){soz=-1;yaz()}
+  konus.style.display=(yakin||gorevciYakin||pazarYakin)&&soz<0&&!pAcik?'block':'none';
   if(!dur)savas(dt);
   ekCiz(dt);
   kilicFizik(dt); // her haritada çalışır
@@ -1086,7 +1097,7 @@ function gec(hedef){if(geciyor)return;geciyor=true;const eski=simdi;
 function etiket(ad){const c=document.createElement('canvas');c.width=256;c.height=48;const k=c.getContext('2d');k.font='bold 30px Pixelify Sans';k.textAlign='center';k.lineWidth=5;k.strokeText(ad,128,34);k.fillStyle='#ffe9b0';k.fillText(ad,128,34);
   const p=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,fog:false}));p.scale.set(2.6,.5,1);p.position.y=2.75;return p}
 // Her oyun güncellemesinde SURUM sayısını artır: farklı sürümler aynı odaya giremez
-const SURUM='19';
+const SURUM='20';
 let nick='',peer,baglar=[];const digerleri={},yaz2=t=>el('ag').textContent=t;
 function al(m){if(!m||typeof m.i!=='string'||!Array.isArray(m.p))return;if(m.i===peer?.id||(nick&&m.n===nick))return;let o=digerleri[m.i];
   if(!o){if(!sovalyeKap)return;o=digerleri[m.i]={g:new THREE.Group()};const k=THREE.SkeletonUtils.clone(sovalyeKap),eskiP=k.getObjectByName('Knight_Cape');if(eskiP)eskiP.visible=false;o.g.add(k,etiket(String(m.n).slice(0,14)));o.g.scale.setScalar(BUYUK)}
@@ -1203,7 +1214,7 @@ function hayvan(dt,z){for(const m of moblar){
 // görev pusulası ve harita
 function hedefNokta(p){const portal=h=>simdi.portallar.find(q=>q.hedef===h);
   const ormana=gorev===1&&seviye<5||gorev===2;
-  if(simdi===bas)return ormana?portal(orman):{x:NX,z:NZ};
+  if(simdi===bas)return ormana?portal(orman):{x:GX,z:GZ};
   if(simdi===orman&&gorev===1&&seviye<5){let b=null,u=1e9;for(const m of moblar){const d=Math.hypot(m.g.position.x-p.x,m.g.position.z-p.z);if(m.hp>0&&d<u){u=d;b=m.g.position}}return b}
   return portal(bas)}
 const zeminler=new Map();
@@ -1235,7 +1246,7 @@ function haritaCiz(p){const k=el('hRes').getContext('2d'),S=v=>240+v*.77,n=(x,z,
   k.drawImage(zemin(simdi),0,0);k.shadowColor='#000';k.shadowBlur=4;
   if(simdi===col)for(const[x,z]of PIR){k.fillStyle='#fff';k.fillText('Piramit',S(x),S(z)-24)}
   for(const q of simdi.portallar)n(q.x,q.z,7,'#111',q.hedef.ad);
-  if(simdi===bas){n(NX,NZ,6,'#c98a4a','Yosa Sensei');n(PAZ.x,PAZ.z,6,'#e0b64a','Pazarcı')}
+  if(simdi===bas){n(NX,NZ,6,'#c98a4a','AI Sensei');n(GX,GZ,6,'#4a8ad8','Görevci');n(PAZ.x,PAZ.z,6,'#e0b64a','Pazarcı')}
   for(const i in digerleri){const g=digerleri[i].g;if(g.parent===simdi.s)n(g.position.x,g.position.z,4,'#4ad8ff','Oyuncu')}
   n(p.x,p.z,5,'#ffe14a','Sen')}
 ekCiz=dt=>{const p=oyuncu.position,z=saat.elapsedTime;cim.zam.value=z;cimle(p);
@@ -1410,7 +1421,7 @@ function mobAdim(dt){const misafir=misafirMi(),zaman0=saat.elapsedTime,hepsi=[];
   m.kafa.rotation.x+=((icer?1.15+Math.sin(zaman*7)*.07:0)-m.kafa.rotation.x)*Math.min(1,dt*4);
   m.kafa.position.y+=((icer?.75:1.15)-m.kafa.position.y)*Math.min(1,dt*4);
   m.ayak.forEach((a,i)=>a.rotation.x=yurur?Math.sin(zaman*10+(i%3?3:0))*.5:0)}}
-function odul(m){const q=m.g.position;xp+=m.t.xp;altin+=m.t.altin;
+function odul(m){const q=m.g.position;xp+=m.t.xp;altin+=m.t.altin;avSay(m);
  while(xp>=seviye*45){xp-=seviye*45;seviye++;puan++;can=azami();mesaj('Seviye '+seviye+'! +1 level puanı')}
  const o=ekle(orman.s,new THREE.OctahedronGeometry(.3),0xffd23f,q.x,yuk(q.x,q.z)+.6,q.z);
  dusenler.push({o,esya:[m.t.esya,Math.random()<.25?'İksir':'Et']});hud()}
@@ -1435,6 +1446,58 @@ window.sohbetTus=e=>{
     return}
   if(e.code==='KeyT'&&!e.repeat&&el('menu').style.display==='none'&&el('dur').style.display==='none'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.stopImmediatePropagation();sohbetAc(true)}};
 setInterval(sohbetCiz,500);
+// AI Sensei (internet gerektirmez, cevaplar oyun verisinden) ve Görevci
+const YOK='Oyunda böyle bir şey bulamadım.';
+const sade=s=>s.toLocaleLowerCase('tr').replace(/[çğışöüâî]/g,c=>({'ç':'c','ğ':'g','ı':'i','ş':'s','ö':'o','ü':'u','â':'a','î':'i'}[c])).replace(/[^a-z0-9 ]+/g,' ').replace(/ +/g,' ').trim();
+const YER={kurt:'ormanda',domuz:'ormanda',ayi:'ormanda',mumya:'çölde',iskelet:'Gece Diyarı’nda'};
+const kilicBilgi=w=>`${w.n}: kademe ${w.t}, ${w.asa?'APD +'+w.ap:'AD +'+w.ad}, hız ${w.hiz>0?'+':''}${w.hiz}, fiyatı ${w.f?w.f+' altın':'ücretsiz'}.`;
+const mobBilgi=k=>{const t=TUR[k];return `${t.ad} ${YER[k]} bulunur (zorluk: ${SEV[k][2]}). Canı ${t.hp}, hasarı ${t.dmg}. Kesince ${t.xp} XP ve ${t.altin} altın verir; ${t.esya} düşürebilir.`};
+const BILGI=[
+ [/\b(ejderha\w*|ejder|at|binek|araba|ucak|tufek|tabanca|silahli|yay|ok|balik\w*|klan|pet|takas)\b/,()=>YOK],
+ [/\bkurt/,()=>mobBilgi('kurt')],[/\bdomuz/,()=>mobBilgi('domuz')],[/\bay(i|ilar\w*|iyi|inin|iya|ida)\b/,()=>mobBilgi('ayi')],
+ [/\bmumya/,()=>mobBilgi('mumya')],[/\biskelet/,()=>mobBilgi('iskelet')],
+ [/\b(mob|yaratik|canavar|dusman)/,()=>'Ormanda Zombi Kurt, Zombi Domuz ve Zombi Ayı; çölde Mumya; Gece Diyarı’nda İskelet var. Birinin adını sor, ayrıntısını söyleyeyim.'],
+ [/\b(gorev)/,()=>'Görevci Mert başlangıç alanında. Önce 5 level görevini verir, sonra da mob kesme görevleriyle az miktarda altın kazandırır.'],
+ [/\b(altin|para)/,()=>`Altın mob keserek ve Görevci Mert’in görevlerini yaparak kazanılır. Şu an ${altin} altının var.`],
+ [/\b(puan)/,()=>`Her level 1 puan verir (L tuşu): AD, APD, saldırı hızı, zırh, büyü direnci ya da enerji. Şu an ${puan} puanın var.`],
+ [/\b(level|seviye|xp)/,()=>`Mob keserek XP kazanırsın. Şu an ${seviye}. seviyesin; sonraki seviyeye ${seviye*45-xp} XP kaldı.`],
+ [/\b(asa|buyucu)/,()=>'Büyücünün silahları: '+KILICLAR.filter(w=>w.asa).map(w=>w.n).join(', ')+'.'],
+ [/\b(kilic|silah)/,()=>'Silahları Yaşlı Pazarcı satar. Kılıçlar: '+KILICLAR.filter(w=>!w.asa).map(w=>w.n).join(', ')+'. Birinin adını sor, ayrıntısını söyleyeyim.'],
+ [/\b(skill|yetenek|ulti)/,()=>'Skillerin: '+yetler().map(y=>`${y[0]} ${y[1]} (${y[2]} sn)`).join(', ')+'.'],
+ [/\b(iksir|can|iyiles)/,()=>`İksir ${SIFA['İksir']}, et ${SIFA['Et']} can verir. Moblardan düşebilirler. Azami canın ${azami()}.`],
+ [/\bet(i|ler\w*)?\b/,()=>`Et ${SIFA['Et']} can verir ve kestiğin moblardan düşebilir.`],
+ [/\b(zirh|migfer|goguslu|pantolon|cizme|ekipman)/,()=>'Ekipmanlar: '+Object.values(EKIP).map(e=>`${e[0]} (+${e[2]} zırh)`).join(', ')+'.'],
+ [/\b(kalkan)/,()=>'Kalkanı sol eline kuşanınca sağ tıkı basılı tutarak basit saldırıları engellersin. Fazla darbe alırsa 5 saniyeliğine kırılır.'],
+ [/\b(kos|enerji|hizli)/,()=>'Shift ile koşarsın. Koşmak enerji harcar; level puanıyla enerji süresini uzatabilirsin.'],
+ [/\b(tus|kontrol|nasil oyna)/,()=>'WASD yürü, Shift koş, Boşluk zıpla, E konuş, Q E X R skill, I çanta, L level puanı, M harita, T sohbet, B başlangıca dön, V bakış açısı.'],
+ [/\b(pazar|magaza|dukkan)/,()=>'Yaşlı Pazarcı başlangıç alanında. Ondan silah alabilirsin.'],
+ [/\b(col|piramit)/,()=>'Çölde piramitler ve Mumyalar var. Başlangıçtaki girişten gidilir.'],
+ [/\b(orman)/,()=>'Ormanda Zombi Kurt, Domuz ve Ayı bulunur. Yeni başlayanlar için en uygun yer.'],
+ [/\b(gece|karanlik)/,()=>'Gece Diyarı’nda büyü atan İskeletler var. Çok zordur.'],
+ [/\b(harita|portal|magara|diyar)/,()=>'Başlangıçtan Orman, Gece Diyarı ve Çöl’e gidilir. M ile haritayı açarsın.'],
+ [/\b(donus|don|baslangic|isinlan)/,()=>'B tuşu seni başlangıca döndürür. Hasar alırsan ya da vurursan dönüş bozulabilir.'],
+ [/\b(sohbet|chat|online|arkadas)/,()=>'T ile sohbeti açarsın; aynı odadaki oyuncular mesajını görür.'],
+ [/\b(selam|merhaba)/,()=>'Merhaba genç. Oyunla ilgili ne öğrenmek istersin?']
+];
+function aiCevap(soru){const q=sade(soru);
+  const w=KILICLAR.find(w=>q.includes(sade(w.n)));if(w)return kilicBilgi(w);
+  const b=BILGI.find(b=>b[0].test(q));return b?b[1]():YOK}
+function aiSor(){const i=$('aiSoru');if(!i)return;const s=i.value.trim();if(!s)return;i.value='';
+  const l=$('aiListe');for(const[k,m]of[['Sen',s],['Sensei',aiCevap(s)]]){const d=document.createElement('p');d.style.margin='6px 0';d.textContent=k+': '+m;l.appendChild(d)}l.scrollTop=l.scrollHeight}
+function aiAc(){pTur='ai';pencere(`<div class="bas"><b>AI Sensei</b>${kapatD}</div><div id="aiListe" style="height:min(240px,40vh);overflow-y:auto;overflow-wrap:anywhere"><p>Sensei: Oyunla ilgili ne istersen sor.</p></div><input id="aiSoru" maxlength="120" autocomplete="off" placeholder="Örnek: Mumya nerede?" style="width:72%!important"><button id="aiGonder">Sor</button>`);
+  $('aiGonder').onclick=aiSor;setTimeout(()=>$('aiSoru')?.focus(),50)}
+
+// Görevci: mob kesme işleri (az altın)
+function gorevPanel(){pTur='gorev';
+  const govde=av?`<p>${TUR[av.t].ad}: ${av.n}/${ISLER[av.t][0]} kesildi. Ödül ${ISLER[av.t][1]} altın.</p><button id="avBirak">Görevi bırak</button>`
+   :'<p>Bir iş seç, bitirince altın cebine girer.</p>'+Object.entries(ISLER).map(([k,[n,p]])=>`<button data-av="${k}" style="display:block;width:100%;margin:4px 0">${n} ${TUR[k].ad} kes: ${p} altın</button>`).join('');
+  pencere(`<div class="bas"><b>Görevci Mert</b>${kapatD}</div>${govde}`);
+  pen.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{av={t:b.dataset.av,n:0};pKapat();hud()});
+  const x=$('avBirak');if(x)x.onclick=()=>{av=null;hud();gorevPanel()}}
+function avSay(m){if(!av||TUR[av.t]!==m.t)return;if(++av.n>=ISLER[av.t][0]){altin+=ISLER[av.t][1];mesaj('Görev bitti! +'+ISLER[av.t][1]+' altın');av=null}}
+const eskiSohbetTus=window.sohbetTus;
+window.sohbetTus=e=>{if(e.target.id!=='aiSoru')return eskiSohbetTus?.(e);e.stopImmediatePropagation();
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();aiSor()}else if(e.key==='Escape'){e.preventDefault();pKapat()}};
 function agMesaj(d,c,host){
  if(d.t==='skill'){try{window.skillGoster?.(d)}catch(e){console.error(e)}if(host)for(const b of baglar)if(b!==c&&b.open)b.send(d);return}if(d.t==='sohbet'){sohbetEkle(d.n,d.m);if(host)for(const b of baglar)if(b!==c&&b.open)b.send(d);return}if(d.t==='surum')return window.guncellemeGeldi?.();
  if(d.t==='mob'&&!host)d.m.forEach(([x,z,r,hp],j)=>{const m=moblar[j];if(!m)return;const q=m.g.position;
@@ -1478,11 +1541,11 @@ const mod=yeni=>{acik=yeni;form.hidden=yeni===null;$('sifre2').hidden=$('kur').h
 mod(null);$('mKur').onclick=()=>mod(acik===true?null:true);$('mGiris').onclick=()=>mod(acik===false?null:false);
 // ilerleme kaydı
 let aktif=null;
-const durumAl=()=>({seviye,xp,altin,puan,ekAD,ekAP,ekHiz,ekZirh,ekBD,ekEn,gorev,can,ekip:{...ekip},canta:{...canta},duzen:[...duzen],silah:silah.isim,sahip:KILICLAR.filter(w=>w.sahip).map(w=>w.n)});
+const durumAl=()=>({seviye,xp,altin,puan,ekAD,ekAP,ekHiz,ekZirh,ekBD,ekEn,gorev,av:av&&{...av},can,ekip:{...ekip},canta:{...canta},duzen:[...duzen],silah:silah.isim,sahip:KILICLAR.filter(w=>w.sahip).map(w=>w.n)});
 const ilk=JSON.parse(JSON.stringify(durumAl()));
 const kaydet=()=>{if(aktif)try{localStorage.setItem('portalKayit:'+aktif,JSON.stringify(durumAl()))}catch(e){}};
 const yukle=k=>{let d=ilk;try{d=JSON.parse(localStorage.getItem('portalKayit:'+k))||ilk}catch(e){}
-  ({seviye,xp,altin,puan,ekAD,ekHiz,ekZirh,can}=d);ekBD=d.ekBD||0;ekAP=d.ekAP||0;hareket=null;ekEn=d.ekEn||0;enerji=azEn();bekleme=0;ekip={...d.ekip};kalkanM.visible=!!ekip.sol;gorev=d.gorev||0;soz=-1;duzen=(d.duzen||ilk.duzen).slice();secNo=0;tut=null;yeme=0;bekY.fill(0);for(const a in canta)delete canta[a];Object.assign(canta,d.canta);
+  ({seviye,xp,altin,puan,ekAD,ekHiz,ekZirh,can}=d);ekBD=d.ekBD||0;ekAP=d.ekAP||0;hareket=null;ekEn=d.ekEn||0;enerji=azEn();bekleme=0;ekip={...d.ekip};kalkanM.visible=!!ekip.sol;gorev=d.gorev||0;av=d.av?{...d.av}:null;soz=-1;duzen=(d.duzen||ilk.duzen).slice();secNo=0;tut=null;yeme=0;bekY.fill(0);for(const a in canta)delete canta[a];Object.assign(canta,d.canta);
   for(const w of KILICLAR)w.sahip=d.sahip.includes(w.n);
   const w=KILICLAR.find(w=>w.n===d.silah)||KILICLAR[0];silah={isim:w.n,ad:w.ad,hiz:w.hiz,asa:w.asa,ap:w.ap,r:w.r};kilicYap(w.n,w.r,w.en,w.boy);if(w.ikon)SIMGE['Kılıç']=w.ikon;secili='Kılıç';aktif=k;hud()};
 let kilitP=null;

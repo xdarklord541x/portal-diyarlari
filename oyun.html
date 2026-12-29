@@ -417,11 +417,33 @@ for(const d of[0,1])cubuk(kafa,[-.08+d*.07,.13-d*.05,.2],[-.03+d*.07,.18-d*.05,.
 
 const GX=-13,GZ=-12;
 const gorevci=new THREE.Group();gorevci.position.set(GX,0,GZ);gorevci.rotation.y=Math.PI/2;gorevci.scale.setScalar(2.3);bas.s.add(gorevci);
-for(const d of[-1,1]){cubuk(gorevci,[d*.14,.95,0],[d*.17,.08,.02],.14,.11,0x35312d);kutucuk(gorevci,.18,.14,.32,0x241a14,d*.17,.07,.07);
-  cubuk(gorevci,[d*.28,1.62,0],[d*.42,1.05,.08],.1,.07,0x2f5a8a);yuvar(gorevci,.075,TEN,d*.42,1.02,.09)}
-cubuk(gorevci,[0,.95,0],[0,1.68,0],.22,.3,0x2f5a8a);ekle(gorevci,new THREE.CylinderGeometry(.25,.26,.12,16),0x5a3b25,0,.98,0);
-yuvar(gorevci,.21,TEN,0,1.95,.02);yuvar(gorevci,.225,0x6d737c,0,2.03,-.02);for(const d of[-1,1])yuvar(gorevci,.024,0x222222,d*.075,1.97,.215);
-kutucuk(gorevci,.3,.4,.05,0xe9d3a3,0,1.3,.34);
+{const g=gorevci,DERI3=0x6b4326,KOYU3=0x2e1d12,YESIL=0x2f5d45,KREM=0xe6d8b8,SACR=0x6a3f1f,ALTIN=0xd4a83c;
+const don=(n,c,x=0)=>ekle(g,new THREE.LatheGeometry(n.map(a=>new THREE.Vector2(a[0],a[1])),24),mat(c,{side:THREE.DoubleSide}),0,x,0);
+for(const d of[-1,1]){cubuk(g,[d*.13,1,0],[d*.15,.5,.01],.13,.09,0x4a3b30);cubuk(g,[d*.15,.55,.01],[d*.16,.1,.02],.11,.085,KOYU3);
+  ekle(g,new THREE.CylinderGeometry(.125,.11,.09,12),DERI3,d*.15,.55,.01);yum(g,KOYU3,d*.16,.08,.09,.11,.085,.19)}
+don([[.33,.78],[.27,1],[.22,1.1],[.27,1.4],[.29,1.6],[.17,1.74],[.09,1.8]],YESIL);
+ekle(g,new THREE.TorusGeometry(.325,.022,8,32),ALTIN,0,.79,0).rotation.x=Math.PI/2;
+ekle(g,new THREE.CylinderGeometry(.245,.245,.11,24),DERI3,0,1.07,0);kutucuk(g,.11,.1,.04,ALTIN,0,1.07,.245);
+const pel=ekle(g,new THREE.CylinderGeometry(.25,.52,1.45,24,4,true,Math.PI-1.35,2.7),mat(0x7c2630,{side:THREE.DoubleSide}),0,1,-.04);pel.scale.z=.85;
+ekle(g,new THREE.TorusGeometry(.19,.075,10,28),0x8d2f38,0,1.72,-.01).rotation.x=Math.PI/2;yuvar(g,.045,ALTIN,0,1.68,.25);
+cubuk(g,[-.24,1.62,.2],[.25,1.12,.25],.025,.025,KOYU3);
+kutucuk(g,.24,.24,.13,DERI3,.33,.92,.1);kutucuk(g,.25,.09,.14,KOYU3,.33,1.02,.1);yuvar(g,.025,ALTIN,.33,.98,.18);
+for(const d of[-1,1]){yuvar(g,.12,DERI3,d*.3,1.6,0);cubuk(g,[d*.31,1.6,0],[d*.4,1.25,.1],.09,.075,KREM);
+  cubuk(g,[d*.4,1.25,.1],[d*.22,1.27,.42],.075,.06,DERI3);yuvar(g,.065,TEN,d*.21,1.28,.45)}
+cubuk(g,[0,1.74,0],[0,1.86,.01],.08,.075,TEN);
+yum(g,TEN,0,1.99,.02,.17,.2,.17);yum(g,SACR,0,2.06,-.04,.2,.18,.19);yum(g,SACR,0,1.89,.11,.12,.09,.085);
+for(const d of[-1,1]){yum(g,SACR,d*.155,1.99,-.02,.06,.13,.11);yum(g,0xffffff,d*.065,2.01,.173,.032,.022,.012);yuvar(g,.014,0x24160d,d*.065,2.01,.187);
+  cubuk(g,[d*.03,2.06,.185],[d*.12,2.065,.165],.014,.012,SACR);cubuk(g,[0,1.925,.195],[d*.085,1.9,.17],.022,.006,SACR)}
+yum(g,TEN,0,1.965,.19,.028,.045,.035);
+ekle(g,new THREE.CylinderGeometry(.29,.29,.025,28),KOYU3,0,2.14,-.01);ekle(g,new THREE.CylinderGeometry(.14,.19,.17,24),DERI3,0,2.23,-.01);
+ekle(g,new THREE.CylinderGeometry(.195,.195,.04,24),0x8d2f38,0,2.17,-.01);
+const tuy=yum(g,0xe8e2d0,.2,2.31,-.07,.035,.17,.07);tuy.rotation.z=-.5;tuy.rotation.x=-.4;
+const c=document.createElement('canvas');c.width=128;c.height=160;const k=c.getContext('2d');
+k.fillStyle='#ecd9a6';k.fillRect(0,0,128,160);k.fillStyle='#5a3a1c';k.fillRect(30,16,68,9);
+for(let y=40;y<122;y+=14)k.fillRect(16,y,70+(y*7)%27,4);k.fillStyle='#a5262c';k.beginPath();k.arc(92,138,13,0,7);k.fill();
+const kagit=new THREE.Group();kagit.position.set(0,1.37,.48);kagit.rotation.x=-.3;g.add(kagit);
+ekle(kagit,new THREE.PlaneGeometry(.4,.48),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}),0,0,0);
+for(const y of[-.25,.25])ekle(kagit,new THREE.CylinderGeometry(.032,.032,.45,12),0xd9c088,0,y,0).rotation.z=Math.PI/2;}
 bas.s.userData.engel.push([GX,GZ,1.7]);
 
 const S='Sen',A='Görevci Mert';
@@ -1336,7 +1358,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>#pencere{display:none;posit
 #pencere .sec{display:flex;width:100%;align-items:center;gap:10px;margin:6px 0}#pencere .sec img{width:30px;height:30px;background:#ecc39c}#pencere .sec span{flex:1;text-align:left}</style>`);
 document.body.insertAdjacentHTML('beforeend','<div id="pencere" role="dialog"></div>');
 const pen=$('pencere');let kat=0;
-function pencere(h){pen.innerHTML=h;pen.style.display='block';pAcik=true;if(document.pointerLockElement)document.exitPointerLock()}
+function pencere(h){pen.classList.remove('tomar');pen.innerHTML=h;pen.style.display='block';pAcik=true;if(document.pointerLockElement)document.exitPointerLock()}
 function pKapat(){pAcik=false;pen.style.display='none'}
 const kapatD='<button data-is="kapat" aria-label="Kapat">X</button>';
 function pazarAc(){pTur='pazar';pencere('<p style="font-size:19px"><b>Yaşlı Pazarcı:</b> Merhaba genç adam, ne almak istersin?</p><button data-is="magaza">Silahlara bakacaktım</button> <button data-is="kapat">Vazgeç</button>')}
@@ -1489,11 +1511,22 @@ function aiAc(){pTur='ai';pencere(`<div class="bas"><b>AI Sensei</b>${kapatD}</d
 
 // Görevci: mob kesme işleri (az altın)
 function gorevPanel(){pTur='gorev';
-  const govde=av?`<p>${TUR[av.t].ad}: ${av.n}/${ISLER[av.t][0]} kesildi. Ödül ${ISLER[av.t][1]} altın.</p><button id="avBirak">Görevi bırak</button>`
-   :'<p>Bir iş seç, bitirince altın cebine girer.</p>'+Object.entries(ISLER).map(([k,[n,p]])=>`<button data-av="${k}" style="display:block;width:100%;margin:4px 0">${n} ${TUR[k].ad} kes: ${p} altın</button>`).join('');
-  pencere(`<div class="bas"><b>Görevci Mert</b>${kapatD}</div>${govde}`);
+  const govde=av?`<p>Süren iş: <b>${TUR[av.t].ad} avı</b></p><p>Kesilen: ${av.n}/${ISLER[av.t][0]}<br>Ödül: ${ISLER[av.t][1]} altın</p><button id="avBirak">Görevi bırak</button>`
+   :'<p>Yolcu, bir iş seç. Bitirince altının hazır.</p>'+Object.entries(ISLER).map(([k,[n,p]])=>`<button class="is" data-av="${k}"><span>${TUR[k].ikon} ${n} ${TUR[k].ad} kes</span><b>${p} altın</b></button>`).join('');
+  pencere(`<div class="rulo"></div><div class="kagit"><div class="bas"><b>Görevci Mert’in Fermanı</b>${kapatD}</div>${govde}</div><div class="rulo"></div>`);
+  pen.classList.add('tomar');
   pen.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{av={t:b.dataset.av,n:0};pKapat();hud()});
   const x=$('avBirak');if(x)x.onclick=()=>{av=null;hud();gorevPanel()}}
+document.head.insertAdjacentHTML('beforeend',`<style>
+#pencere.tomar{background:none;border:0;border-image:none;padding:0;overflow:visible;width:min(440px,92vw);font-family:Georgia,serif;color:#3b2410}
+.tomar .rulo{height:26px;margin:0 -14px;position:relative;z-index:1;border-radius:13px;background:linear-gradient(#8a6a38,#f6e6b8 35%,#d9bd80 65%,#6e4f26);box-shadow:0 5px 8px #0007}
+.tomar .rulo::before,.tomar .rulo::after{content:'';position:absolute;top:1px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#5a3d1c 0 3px,#e8d29a 4px 7px,#8a6a38 8px 9px,#dcc084 10px)}
+.tomar .rulo::before{left:-6px}.tomar .rulo::after{right:-6px}
+.tomar .kagit{margin:-6px 6px;padding:22px 22px 24px;max-height:60vh;overflow:auto;text-align:center;background:radial-gradient(ellipse at center,#f7e9bf 45%,#e3c98c 85%,#b8935a)}
+.tomar .bas{border-bottom:2px solid #8a5a2b;padding-bottom:8px}
+#pencere.tomar button.is{display:flex;justify-content:space-between;gap:10px;width:100%;margin:6px 0;padding:8px 6px;background:none;color:#3b2410;border-bottom:1px dashed #8a5a2b;font:15px Georgia,serif}
+#pencere.tomar button.is:hover,#pencere.tomar button.is:focus-visible{background:#8a5a2b33}
+</style>`);
 function avSay(m){if(!av||TUR[av.t]!==m.t)return;if(++av.n>=ISLER[av.t][0]){altin+=ISLER[av.t][1];mesaj('Görev bitti! +'+ISLER[av.t][1]+' altın');av=null}}
 const eskiSohbetTus=window.sohbetTus;
 window.sohbetTus=e=>{if(e.target.id!=='aiSoru')return eskiSohbetTus?.(e);e.stopImmediatePropagation();

@@ -1665,7 +1665,7 @@ dik('Cactus_1',col,60,3.5,.6);dik('Cactus_2',col,60,3,.6);dik('Cactus_3',col,50,
 #menu>*{flex:none}#menu h1{margin:0 0 3vh}
 #menu>button,#menu>select,#form>*{width:270px;max-width:80vw;box-sizing:border-box}
 #form{display:flex;flex-direction:column;gap:8px;padding-left:14px}#form[hidden],#form>[hidden]{display:none}#form>*{width:256px}
-body.menude>:not(#menu):not(#yukleme):not(.sahne){visibility:hidden!important}
+body.menude>:not(#menu):not(#yukleme):not(.sahne):not(#karakter){visibility:hidden!important}
 body.menude canvas.sahne{visibility:visible!important}
 </style>
 <script>
@@ -1828,7 +1828,7 @@ const VARSAYILAN={ten:'#ffffff',sac:'#8a6a4a',goz:null};let G={...VARSAYILAN};
 window.boyaUygula=()=>{for(const a in G)BOYA[a].forEach(f=>f(G[a]))};
 window.gorunumYukle=h=>{G={...VARSAYILAN};try{Object.assign(G,JSON.parse(localStorage.getItem('portalGorunum:'+h)))}catch(e){}boyaUygula()};
 window.karakterEkrani=(hesap,ad,devam)=>{gorunumYukle(hesap);
- const u=document.createElement('div');u.className='ekran';u.style.cssText='z-index:10000;justify-content:flex-start;padding:12px;gap:6px;text-shadow:0 1px 3px #000;background:'+DOGA;
+ const u=document.createElement('div');u.className='ekran';u.id='karakter';u.style.cssText='z-index:10000;justify-content:flex-start;padding:12px;gap:6px;text-shadow:0 1px 3px #000;background:'+DOGA;
  u.innerHTML='<h2 style="margin:0;color:#ffe9b0"></h2><canvas style="width:100%;height:auto;flex:1 1 0;min-height:240px;position:relative;inset:auto;image-rendering:auto"></canvas>';
  let isim=null,kayitli=null;try{kayitli=localStorage.getItem('portalAd:'+hesap)}catch(e){}
  if(kayitli){u.firstChild.textContent=kayitli;window.karAd=kayitli}else{u.firstChild.textContent='Karakterini oluştur';isim=document.createElement('input');isim.maxLength=14;isim.placeholder='Karakter adı';isim.value=(ad||'').split('@')[0].slice(0,14);u.firstChild.after(isim);

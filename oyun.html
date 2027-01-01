@@ -1169,7 +1169,7 @@ function online(oda){sonOda=oda;if(!window.Peer)return yaz2('Çevrimdışı (int
 setInterval(()=>{for(const i in digerleri){const o=digerleri[i];if(Date.now()-o.son>4000){if(o.g.parent)o.g.parent.remove(o.g);delete digerleri[i]}}
   if(!peer||!baglar.length)return;const m={v:SURUM,i:peer.id,n:nick,q:Date.now(),h:simdi.kim||simdi.ad,p:oyuncu.position.toArray(),r:oyuncu.rotation.y,k:(kemikler||[]).map(k=>[k.o.name,k.o.quaternion.toArray()]),w:[silah.isim,secili==='Kılıç',kilic.rotation.x,kilic.rotation.y,kilic.rotation.z]};
   for(const c of baglar)if(c.open)c.send(m)},100);
-el('oyna').onclick=()=>{nick=el('nick').value.trim()||'Gezgin';oyuncu.add(etiket(nick));
+el('oyna').onclick=()=>{nick=window.karAd||'Gezgin';oyuncu.add(etiket(nick));
   el('menu').style.display='none';git(bas,0);
   online('portaldiyari-s'+SURUM+'-'+el('kita').selectedIndex)};
 </script>
@@ -1581,7 +1581,7 @@ try{hesaplar=JSON.parse(localStorage.getItem('portalHesaplar'))||{}}catch(e){}
 const ozet=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.codePointAt(0),16777619);return(h>>>0).toString(16)};
 const yaz=t=>$('hesapMesaj').textContent=t;
 const bilgi=()=>{const ad=$('nick').value.trim(),sifre=$('sifre').value,k='@'+ad.toLocaleLowerCase('tr');
-  if(!ad){yaz('Hesap adını yaz.');return}
+  if(!ad){yaz('Mail adresini yaz.');return}
   if(sifre.length<6||sifre.length>10){yaz('Şifre en az 6, en fazla 10 karakter olmalı.');return}
   return{ad,k,o:ozet(k+':'+sifre)}};
 const menu=$('menu'),form=document.createElement('div');form.id='form';form.append($('nick'),$('sifre'),$('sifre2'),$('kur'),$('hesapMesaj'));
@@ -1604,7 +1604,7 @@ const yukle=k=>{let d=ilk;try{d=JSON.parse(localStorage.getItem('portalKayit:'+k
   for(const w of KILICLAR)w.sahip=d.sahip.includes(w.n);
   const w=KILICLAR.find(w=>w.n===d.silah)||KILICLAR[0];silah={isim:w.n,ad:w.ad,hiz:w.hiz,asa:w.asa,ap:w.ap,r:w.r};kilicYap(w.n,w.r,w.en,w.boy);if(w.ikon)SIMGE['Kılıç']=w.ikon;secili='Kılıç';aktif=k;hud()};
 let kilitP=null;
-const kilitle=k=>{if(!window.Peer)return;kilitP?.destroy();kilitP=new Peer('portaldiyari-nick-'+Array.from(k,c=>c.codePointAt(0).toString(16)).join('-'));
+const kilitle=k=>{if(!window.Peer)return;kilitP?.destroy();kilitP=new Peer('portaldiyari-nick-'+Array.from(ozet(k),c=>c.codePointAt(0).toString(16)).join('-'));
   kilitP.on('error',e=>{if(e.type!=='unavailable-id')return;aktif=null;const u=document.createElement('div');
     u.style.cssText='position:fixed;inset:0;z-index:9999;background:#000e;color:#fff;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;font:20px sans-serif;text-align:center';
     u.innerHTML='<div>Bu adla şu an başka bir yerde oynanıyor.</div><button style="font:inherit;padding:8px 24px">Tamam</button>';u.lastChild.onclick=()=>location.reload();document.body.appendChild(u)})};
@@ -1624,17 +1624,22 @@ window.guncellemeGeldi=function(){if(atildi)return;atildi=true;kaydet();aktif=nu
 surumBak();setInterval(surumBak,65000);addEventListener('focus',surumBak);addEventListener('pagehide',kaydet);
 $('cik').addEventListener('click',()=>{kaydet();aktif=null;kilitP?.destroy();kilitP=null});
 $('kur').onclick=()=>{const b=bilgi();if(!b)return;if($('sifre').value!==$('sifre2').value)return yaz('İki şifre aynı değil.');
+  if(!/^[^\s@]+@gmail\.com$/i.test(b.ad))return yaz('Gmail adresi yaz (ornek@gmail.com).');
   if(hesaplar[b.k])return yaz('Bu adla hesap var. Şifreni yazıp OYNA’ya bas.');
   hesaplar[b.k]=b.o;
-  try{localStorage.setItem('portalHesaplar',JSON.stringify(hesaplar));mod(false);yaz('Hesap kuruldu. Şimdi şifreni yazıp OYNA’ya bas.')}
+  try{localStorage.setItem('portalHesaplar',JSON.stringify(hesaplar));const sf=$('sifre').value;mod(false);$('sifre').value=sf;$('oyna').click()}
   catch(e){yaz('Hesap kuruldu ama tarayıcı kaydedemedi; sayfa kapanınca silinir.')}};
 document.addEventListener('click',e=>{if(e.target.id!=='oyna')return;if(oyunda){e.stopImmediatePropagation();return}let son=null;try{son=localStorage.getItem('portalSon')}catch(e){}
+  const ad=$('nick').value.trim(),k='@'+ad.toLocaleLowerCase('tr'),s=$('sifre').value;
+  if(hesaplar[k]&&(s?hesaplar[k]===ozet(k+':'+s):k===son&&acik!==true)){let kar=null;try{kar=localStorage.getItem('portalAd:'+k)}catch(e){}
+    if(!kar&&window.karAdGecici!==k){e.stopImmediatePropagation();e.preventDefault();karakterEkrani(k,ad.split('@')[0],()=>$('oyna').click());return}
+    window.karAd=kar||window.karAd}
   if(son&&hesaplar[son]&&acik!==true&&!$('sifre').value&&'@'+$('nick').value.trim().toLocaleLowerCase('tr')===son){yukle(son);kilitle(son);window.hikaye?.(son);return}
   const b=bilgi();
   if(b&&hesaplar[b.k]===b.o){try{localStorage.setItem('portalSon',b.k);localStorage.setItem('portalSonAd',b.ad)}catch(e){}window.hikaye?.(b.k);yukle(b.k);kilitle(b.k);$('sifre').value='';yaz('');return}
   e.stopImmediatePropagation();e.preventDefault();
   if(acik===null){mod(false);bilgi()}
-  if(b)yaz(hesaplar[b.k]?'Şifre yanlış.':'Böyle bir hesap yok. Önce HESAP KUR’a bas.')},true);
+  if(b)yaz(hesaplar[b.k]?'Şifre yanlış.':'Böyle bir hesap yok. Önce KAYIT OL’a bas.')},true);
 try{const k=localStorage.getItem('portalSon');if(k&&hesaplar[k]){$('nick').value=localStorage.getItem('portalSonAd')||k.slice(1);
   window.kayitli=[k,$('nick').value]}}catch(e){}
 $('sifre').addEventListener('keydown',e=>{if(e.key==='Enter')$(acik?'kur':'oyna').click()});
@@ -1824,8 +1829,10 @@ window.boyaUygula=()=>{for(const a in G)BOYA[a].forEach(f=>f(G[a]))};
 window.gorunumYukle=h=>{G={...VARSAYILAN};try{Object.assign(G,JSON.parse(localStorage.getItem('portalGorunum:'+h)))}catch(e){}boyaUygula()};
 window.karakterEkrani=(hesap,ad,devam)=>{gorunumYukle(hesap);
  const u=document.createElement('div');u.className='ekran';u.style.cssText='z-index:10000;justify-content:flex-start;padding:12px;gap:6px;text-shadow:0 1px 3px #000;background:'+DOGA;
- u.innerHTML='<h2 style="margin:0;color:#ffe9b0"></h2><canvas style="width:100%;height:auto;flex:1 1 0;min-height:260px;image-rendering:auto"></canvas>';
- u.firstChild.textContent=ad;
+ u.innerHTML='<h2 style="margin:0;color:#ffe9b0"></h2><canvas style="width:100%;height:auto;flex:1 1 0;min-height:240px;position:relative;inset:auto;image-rendering:auto"></canvas>';
+ let isim=null,kayitli=null;try{kayitli=localStorage.getItem('portalAd:'+hesap)}catch(e){}
+ if(kayitli){u.firstChild.textContent=kayitli;window.karAd=kayitli}else{u.firstChild.textContent='Karakterini oluştur';isim=document.createElement('input');isim.maxLength=14;isim.placeholder='Karakter adı';isim.value=(ad||'').split('@')[0].slice(0,14);u.firstChild.after(isim);
+  for(const t of['keydown','keyup'])isim.addEventListener(t,e=>e.stopPropagation())}
  for(const a in SECENEK){const[baslik,renkler]=SECENEK[a],d=document.createElement('div');d.dataset.a=a;d.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;color:#ffe9b0';
   d.innerHTML='<span style="width:100%;text-align:center">'+baslik+'</span>';
   renkler.forEach((r,i)=>{const[v,g]=Array.isArray(r)?r:[r,r],b=document.createElement('button');b.setAttribute('aria-label',baslik+' '+(i+1));b.style.cssText='width:44px;height:44px;border-radius:50%;background:'+g;
@@ -1838,10 +1845,46 @@ window.karakterEkrani=(hesap,ad,devam)=>{gorunumYukle(hesap);
   const S=new THREE.Scene(),K=new THREE.PerspectiveCamera(32,cv2.clientWidth/cv2.clientHeight,.1,20),isik=new THREE.DirectionalLight(0xfff1d8,1);isik.position.set(2,3,4);S.add(isik,new THREE.AmbientLight(0xffffff,.65));K.position.set(0,1.45,4.2);K.lookAt(0,1.3,0);
   const ciz=()=>{kare=requestAnimationFrame(ciz);if(!kopya&&sovalyeKap){kopya=THREE.SkeletonUtils.clone(sovalyeKap);kopya.position.set(0,0,0);kopya.visible=true;S.add(kopya);boyaUygula()}
    u.querySelector('[data-a=goz]').style.display=BOYA.goz.length?'flex':'none';if(kopya)kopya.rotation.y+=.012;r.render(S,K)};ciz()}catch(e){console.error(e)}
- oyna.onclick=()=>{try{localStorage.setItem('portalGorunum:'+hesap,JSON.stringify(G))}catch(e){}
+ oyna.onclick=()=>{if(isim){const v=isim.value.trim();if(v.length<3){isim.value='';isim.placeholder='En az 3 harf yaz';isim.focus();return}window.karAd=v;window.karAdGecici=hesap;try{localStorage.setItem('portalAd:'+hesap,v)}catch(e){}}
+  try{localStorage.setItem('portalGorunum:'+hesap,JSON.stringify(G))}catch(e){}
   cancelAnimationFrame(kare);if(r){r.dispose();r.forceContextLoss()}u.remove();window.sohbetTus=onceTus;window.panelAcik=false;window.kilitBirak=Date.now();devam()};
  oyna.focus()};
 if(window.kayitli)karakterEkrani(...kayitli,()=>document.getElementById('oyna').click())}
+</script>
+<style>
+#menu{justify-content:center!important;align-items:center!important;padding:16px!important;gap:14px!important;background:#0b1026 center/cover!important;image-rendering:pixelated}
+#menu h1{font-size:clamp(34px,7vw,72px);margin:0 0 12px!important;color:#ffe9b0;text-shadow:4px 4px 0 #5a2f10,8px 8px 0 #000a}
+#menu>*{flex:none}#kita,#menu>small+select{display:none!important}
+#form{display:flex;flex-direction:column;gap:10px;align-items:center;padding:14px;background:#0b1026d9;border:3px solid #c9a04e}#form[hidden],#form>[hidden]{display:none}
+#menu button,#form input{width:320px!important;max-width:84vw;height:54px;margin:0!important;font-size:20px}
+#menu button{background:linear-gradient(#a8702c,#5c3514)!important;border:3px solid #ffd66b!important;color:#fff3cf!important;text-shadow:2px 2px 0 #000;box-shadow:inset 0 4px #ffffff40,inset 0 -6px #0006;cursor:pointer;transition:transform .15s}
+#menu button:hover,#menu button:focus-visible{transform:scale(1.12);filter:brightness(1.2)}
+#menu #ayarlar button{height:44px}
+#unuttum{height:44px!important;font-size:15px!important}
+#hesapMesaj{max-width:320px;text-align:center;color:#ffe9b0}
+</style>
+<script>
+{const $=i=>document.getElementById(i),m=$('menu'),f=$('form');
+$('nick').placeholder='Gmail adresin';$('nick').type='email';$('nick').maxLength=60;
+$('oyna').textContent='GİRİŞ';f.insertBefore($('oyna'),$('hesapMesaj'));$('oyna').hidden=true;
+const unut=document.createElement('button');unut.id='unuttum';unut.textContent='Şifremi unuttum';f.insertBefore(unut,$('hesapMesaj'));
+unut.onclick=()=>$('hesapMesaj').textContent='Mail ile kod gönderme henüz bağlı değil.';
+const guncelle=()=>{const yeni=$('mKur').getAttribute('aria-expanded')==='true';$('oyna').hidden=unut.hidden=yeni};
+$('mKur').addEventListener('click',guncelle);$('mGiris').addEventListener('click',guncelle);
+// piksel orman
+const c=document.createElement('canvas');c.width=320;c.height=180;const k=c.getContext('2d');let t=7;const r=n=>(t=(t*48271)%2147483647)%n;
+const d=(renk,x,y,w=1,h=1)=>{k.fillStyle=renk;k.fillRect(x|0,y|0,w,h)};
+['#0b1026','#131a3a','#1d2a52','#2c3f6b','#456083','#6d8496'].forEach((v,i)=>d(v,0,i*22,320,48));
+for(let i=0;i<90;i++)d(i%6?'#9fb4d8':'#fff',r(320),r(80));
+for(let y=-14;y<=14;y++){const w=Math.sqrt(196-y*y)|0;d('#f4efc8',258-w,34+y,w*2,1)}d('#d8d2a4',252,28,5,4);d('#d8d2a4',262,38,7,5);
+for(let x=0;x<320;x+=2){const y=92+Math.sin(x/31)*14+Math.sin(x/9)*3;d('#2a4a66',x,y,2,180-y)}
+const cam=(x,y,h,koyu,acik)=>{d('#2a1a12',x-1,y-4,3,6);for(let i=0;i<h;i++){const w=1+(i*.32+(i%7)*1.1|0);d(koyu,x-w,y-h+i-3,w*2+1);d(acik,x-w,y-h+i-3,Math.max(1,w*.6|0))}};
+for(const[taban,boy,koyu,acik,ara]of[[128,26,'#1d3d4a','#2b5460',9],[148,40,'#14302e','#24503f',15],[172,66,'#0a1c18','#17382a',25]]){
+ d(koyu,0,taban,320,180-taban);for(let x=-5;x<330;x+=ara){const orta=taban>160&&x>85&&x<235;if(!orta)cam(x+r(7),taban+r(6),boy-r(14),koyu,acik)}}
+d('#1f4a2a',0,162,320,18);for(let y=150;y<180;y++){const w=(y-148)*1.4;d('#6b5236',160-w/2,y,w,1)}
+for(let i=0;i<260;i++)d(i%2?'#2f6a34':'#17381f',r(320),163+r(17),1,2);
+for(let i=0;i<22;i++){const x=r(320),y=100+r(70);d('#fff27a55',x-1,y-1,3,3);d('#fff9b0',x,y)}
+m.style.setProperty('background-image','url('+c.toDataURL()+')','important')}
 </script>
 </body>
 </html>
